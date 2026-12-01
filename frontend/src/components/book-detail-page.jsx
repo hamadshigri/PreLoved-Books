@@ -3,7 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { getBookById, getBookSellerContact, getSessionTokenSnapshot, subscribeToSession, } from "@/services/api";
+import {
+  getAvailableBooks,
+  getBookById,
+  getBookSellerContact,
+  getSessionTokenSnapshot,
+  subscribeToSession,
+} from "@/services/api";
 import {
   FiArrowLeft,
   FiBookOpen,
@@ -13,6 +19,7 @@ import {
   FiSearch,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
+import BookCard from "@/components/book-card";
 
 export default function BookDetailPage({ id }) {
   const [book, setBook] = useState(null);
@@ -23,6 +30,8 @@ export default function BookDetailPage({ id }) {
   const [contactLoading, setContactLoading] = useState(false);
   const [contactRevealed, setContactRevealed] = useState(false);
   const [contactError, setContactError] = useState("");
+  const [relatedBooks, setRelatedBooks] = useState([]);
+  const [relatedBooksLoading, setRelatedBooksLoading] = useState(true);
 
   useEffect(() => {
     getBookById(id)
@@ -30,6 +39,48 @@ export default function BookDetailPage({ id }) {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [id]);
+
+  useEffect(() => {
+    if (!book) return;
+
+    let ignore = false;
+
+    async function loadRelatedBooks() {
+      setRelatedBooksLoading(true);
+      let matches = [];
+
+      try {
+        const data = await getAvailableBooks({ category: book.category });
+        matches = (data.books || []).filter((item) => item._id !== book._id);
+      } catch {
+        // Try the full available-books list below as a fallback.
+      }
+
+      if (matches.length < 4) {
+        try {
+          const data = await getAvailableBooks();
+          const existingIds = new Set(matches.map((item) => item._id));
+          const moreBooks = (data.books || []).filter(
+            (item) => item._id !== book._id && !existingIds.has(item._id),
+          );
+          matches = [...matches, ...moreBooks];
+        } catch {
+          // Keep the category matches if the fallback request fails.
+        }
+      }
+
+      if (!ignore) {
+        setRelatedBooks(matches.slice(0, 4));
+        setRelatedBooksLoading(false);
+      }
+    }
+
+    loadRelatedBooks();
+
+    return () => {
+      ignore = true;
+    };
+  }, [book]);
 
   async function revealSellerContact() {
     if (!token) return;
@@ -340,6 +391,64 @@ export default function BookDetailPage({ id }) {
           </div>
         </section>
       </div>
+
+      <section
+        className="mt-14 border-t border-[#e6e2d8] pt-10"
+        aria-labelledby="related-books-heading"
+      >
+        <p className="mb-2 text-[10px] font-bold uppercase tracking-[.13em] text-[#4e7058]">
+          More to discover
+        </p>
+        <h2
+          id="related-books-heading"
+          className="font-serif text-2xl font-semibold tracking-tight sm:text-3xl"
+        >
+          Related books
+        </h2>
+        <p className="mt-2 text-sm text-[#68766a]">
+          More from {book.category} and other fresh finds.
+        </p>
+
+        {relatedBooksLoading ? (
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="animate-pulse rounded-xl border border-[#e8e4d9] bg-[#fffdf8] p-2.5"
+              >
+                <div className="h-[clamp(175px,20vw,245px)] rounded-md bg-[#eeece4]" />
+                <div className="mt-4 h-3 w-3/4 rounded bg-[#eeece4]" />
+                <div className="mt-2 h-3 w-1/2 rounded bg-[#eeece4]" />
+              </div>
+            ))}
+          </div>
+        ) : relatedBooks.length > 0 ? (
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {relatedBooks.map((relatedBook, index) => (
+              <BookCard
+                key={relatedBook._id}
+                book={relatedBook}
+                index={index}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="mt-6 rounded-2xl border border-dashed border-[#d9d9cc] bg-[#fffefa] px-6 py-8 text-center">
+            <p className="mb-1 font-serif text-lg font-semibold text-[#1b3023]">
+              No other books are available just yet.
+            </p>
+            <p className="mb-4 text-sm text-[#68766a]">
+              Check the marketplace again soon for new listings.
+            </p>
+            <Link
+              className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#b6b9ae] px-4 text-xs font-semibold text-[#34463a] transition hover:border-[#245d3d] hover:bg-[#f3f6ef]"
+              href="/books"
+            >
+              Browse all books
+            </Link>
+          </div>
+        )}
+      </section>
     </main>
   );
 }

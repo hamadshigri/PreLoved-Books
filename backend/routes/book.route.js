@@ -4,6 +4,7 @@ import {
   createBook,
   deleteBook,
   getAvailableBooks,
+  getBookAuthorSuggestions,
   getBookById,
   getBookSellerContact,
   getMyListings,
@@ -16,6 +17,7 @@ import { uploadBookImages } from "../controllers/image.controller.js";
 const router = express.Router();
 
 router.get("/", getAvailableBooks);
+router.get("/suggestions/authors", getBookAuthorSuggestions);
 router.get("/my-listings", authMiddleware, getMyListings);
 router.post("/", authMiddleware, createBook);
 router.post(

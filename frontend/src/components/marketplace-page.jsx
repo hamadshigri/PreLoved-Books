@@ -20,6 +20,34 @@ const initialFilters = {
   sortBy: "newest",
 };
 
+function buildSearchSuggestions(books, query) {
+  const normalizedQuery = query.trim().toLowerCase();
+  const seen = new Set();
+  const suggestions = [];
+
+  for (const book of books || []) {
+    for (const suggestion of [
+      { type: "Book", value: book.title },
+      { type: "Author", value: book.author },
+    ]) {
+      if (!suggestion.value) continue;
+
+      const key = suggestion.type + ":" + suggestion.value.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      suggestions.push(suggestion);
+    }
+  }
+
+  return suggestions
+    .sort((first, second) => {
+      const firstStarts = first.value.toLowerCase().startsWith(normalizedQuery);
+      const secondStarts = second.value.toLowerCase().startsWith(normalizedQuery);
+      return Number(secondStarts) - Number(firstStarts);
+    })
+    .slice(0, 6);
+}
+
 export default function MarketplacePage({
   initialFilters: providedFilters = initialFilters,
 }) {
@@ -27,6 +55,9 @@ export default function MarketplacePage({
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [searchSuggestions, setSearchSuggestions] = useState([]);
+  const [searchSuggestionsLoading, setSearchSuggestionsLoading] = useState(false);
+  const [searchSuggestionsOpen, setSearchSuggestionsOpen] = useState(false);
   async function loadBooks(values = filters) {
     setLoading(true);
     setError("");
@@ -45,15 +76,53 @@ export default function MarketplacePage({
       .catch((err) => setError(err.message || "Could not load listings."))
       .finally(() => setLoading(false));
   }, [providedFilters]);
+
+  useEffect(() => {
+    const query = filters.search.trim();
+    if (query.length < 2) {
+      setSearchSuggestions([]);
+      setSearchSuggestionsLoading(false);
+      return;
+    }
+
+    let ignore = false;
+    const timeoutId = setTimeout(async () => {
+      setSearchSuggestionsLoading(true);
+      try {
+        const data = await getAvailableBooks({ search: query });
+        if (!ignore) {
+          setSearchSuggestions(buildSearchSuggestions(data.books, query));
+        }
+      } catch {
+        if (!ignore) setSearchSuggestions([]);
+      } finally {
+        if (!ignore) setSearchSuggestionsLoading(false);
+      }
+    }, 250);
+
+    return () => {
+      ignore = true;
+      clearTimeout(timeoutId);
+    };
+  }, [filters.search]);
+
   function change(event) {
     setFilters((current) => ({
       ...current,
       [event.target.name]: event.target.value,
     }));
+    if (event.target.name === "search") setSearchSuggestionsOpen(true);
   }
   function submit(event) {
     event.preventDefault();
+    setSearchSuggestionsOpen(false);
     loadBooks(filters);
+  }
+  function selectSearchSuggestion(suggestion) {
+    const nextFilters = { ...filters, search: suggestion.value };
+    setFilters(nextFilters);
+    setSearchSuggestionsOpen(false);
+    loadBooks(nextFilters);
   }
   function changeSort(event) {
     const nextFilters = { ...filters, sortBy: event.target.value };
@@ -95,7 +164,8 @@ export default function MarketplacePage({
         className="mb-8 flex max-w-[720px] flex-col gap-2 sm:flex-row"
         onSubmit={submit}
       >
-        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg border border-[#e6e2d8] bg-white px-3 text-[#788479]">
+        <div className="relative min-w-0 flex-1">
+          <label className="flex min-h-12 min-w-0 items-center gap-3 rounded-lg border border-[#e6e2d8] bg-white px-3 text-[#788479]">
           <span
             aria-hidden="true"
             className="grid h-8 w-8 place-items-center rounded-md bg-[#eff3eb] text-[#245d3d]"
@@ -107,13 +177,58 @@ export default function MarketplacePage({
             name="search"
             value={filters.search}
             onChange={change}
+            onFocus={() => setSearchSuggestionsOpen(true)}
+            onBlur={() => setSearchSuggestionsOpen(false)}
             placeholder="Search by title or author..."
             aria-label="Search by title or author"
+            aria-autocomplete="list"
+            aria-expanded={
+              searchSuggestionsOpen &&
+              (searchSuggestionsLoading || searchSuggestions.length > 0)
+            }
+            aria-controls="book-search-suggestions"
           />
           <kbd className="rounded border border-[#e8e5dc] px-1.5 text-[10px]">
             ↵
           </kbd>
-        </label>
+          </label>
+          {searchSuggestionsOpen &&
+            filters.search.trim().length >= 2 &&
+            (searchSuggestionsLoading || searchSuggestions.length > 0) && (
+              <ul
+                className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 m-0 max-h-72 list-none overflow-y-auto rounded-xl border border-[#e6e2d8] bg-[#fffdf8] p-1.5 shadow-[0_14px_32px_#1b302322]"
+                id="book-search-suggestions"
+                role="listbox"
+                aria-label="Book and author search suggestions"
+              >
+                {searchSuggestionsLoading && searchSuggestions.length === 0 ? (
+                  <li className="px-3 py-3 text-xs text-[#777c73]" role="status">
+                    Finding matching books...
+                  </li>
+                ) : (
+                  searchSuggestions.map((suggestion) => (
+                    <li key={suggestion.type + suggestion.value}>
+                      <button
+                        className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left transition hover:bg-[#eff3eb]"
+                        type="button"
+                        role="option"
+                        aria-selected="false"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => selectSearchSuggestion(suggestion)}
+                      >
+                        <span className="min-w-14 rounded-full bg-[#edf1e8] px-2 py-1 text-center text-[9px] font-bold uppercase tracking-wide text-[#4e7058]">
+                          {suggestion.type}
+                        </span>
+                        <span className="truncate text-sm font-medium text-[#34463a]">
+                          {suggestion.value}
+                        </span>
+                      </button>
+                    </li>
+                  ))
+                )}
+              </ul>
+            )}
+        </div>
         <button
           className="min-h-12 rounded-lg bg-[#245d3d] px-5 text-sm font-semibold text-white transition hover:bg-[#163d29] disabled:opacity-60"
           type="submit"

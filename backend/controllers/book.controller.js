@@ -136,6 +136,23 @@ export const getAvailableBooks = async (req, res) => {
   }
 };
 
+export const getBookAuthorSuggestions = async (req, res) => {
+  try {
+    const authors = await Book.distinct("author", {
+      author: { $type: "string", $ne: "" },
+    });
+
+    return res.status(200).json({
+      authors: authors.map((author) => author.trim()).filter(Boolean).sort(),
+    });
+  } catch (error) {
+    console.error("Get author suggestions error:", error);
+    return res.status(500).json({
+      message: "Could not load author suggestions.",
+    });
+  }
+};
+
 export const getBookById = async (req, res) => {
   try {
     const { id } = req.params;

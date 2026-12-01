@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   createBook,
+  getBookAuthorSuggestions,
   getBookById,
   readSession,
   updateBook,
@@ -25,6 +26,70 @@ const blank = {
 };
 const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
 
+function editDistance(first, second) {
+  const previousRow = Array.from(
+    { length: second.length + 1 },
+    (_, index) => index,
+  );
+
+  for (let row = 1; row <= first.length; row += 1) {
+    let diagonal = previousRow[0];
+    previousRow[0] = row;
+
+    for (let column = 1; column <= second.length; column += 1) {
+      const above = previousRow[column];
+      const cost = first[row - 1] === second[column - 1] ? 0 : 1;
+
+      previousRow[column] = Math.min(
+        previousRow[column] + 1,
+        previousRow[column - 1] + 1,
+        diagonal + cost,
+      );
+      diagonal = above;
+    }
+  }
+
+  return previousRow[second.length];
+}
+
+function findAuthorSuggestions(query, authors) {
+  const normalizedQuery = query.trim().toLowerCase().replace(/\s+/g, " ");
+  if (normalizedQuery.length < 2) return [];
+
+  const queryWords = normalizedQuery.split(" ");
+
+  return authors
+    .map((author) => {
+      const normalizedAuthor = author.toLowerCase().replace(/\s+/g, " ");
+      if (!normalizedAuthor || normalizedAuthor === normalizedQuery) return null;
+      if (normalizedAuthor.includes(normalizedQuery)) {
+        return { author, score: 0 };
+      }
+
+      const authorWords = normalizedAuthor.split(" ");
+      if (queryWords.length > authorWords.length) return null;
+
+      let score = 0;
+      for (let index = 0; index < queryWords.length; index += 1) {
+        const queryWord = queryWords[index];
+        const authorWord = authorWords[index];
+
+        if (authorWord.startsWith(queryWord)) continue;
+
+        const distance = editDistance(queryWord, authorWord);
+        const allowedDistance = queryWord.length < 4 ? 1 : 2;
+        if (distance > allowedDistance) return null;
+        score += distance + 1;
+      }
+
+      return { author, score };
+    })
+    .filter(Boolean)
+    .sort((first, second) => first.score - second.score)
+    .slice(0, 6)
+    .map((match) => match.author);
+}
+
 export default function BookForm({ bookId }) {
   const editing = Boolean(bookId);
   const [form, setForm] = useState(blank);
@@ -32,7 +97,32 @@ export default function BookForm({ bookId }) {
   const [loading, setLoading] = useState(editing);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [knownAuthors, setKnownAuthors] = useState([]);
+  const [authorSuggestionsOpen, setAuthorSuggestionsOpen] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    let ignore = false;
+
+    getBookAuthorSuggestions()
+      .then(({ authors }) => {
+        if (!ignore) {
+          const uniqueAuthors = [
+            ...new Map(
+              (authors || []).map((author) => [author.toLowerCase(), author]),
+            ).values(),
+          ];
+          setKnownAuthors(uniqueAuthors);
+        }
+      })
+      .catch(() => {
+        if (!ignore) setKnownAuthors([]);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   useEffect(() => {
     const { token } = readSession();
@@ -166,6 +256,7 @@ export default function BookForm({ bookId }) {
   const inputClass =
     "min-h-11 w-full rounded-md border border-[#e2e0d7] bg-[#fffefa] px-3 text-sm text-[#1b3023] placeholder:text-[#dbdbdb] placeholder:font-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84a888]";
   const labelClass = "grid gap-1.5 text-xs font-semibold text-[#3d4b40]";
+  const authorSuggestions = findAuthorSuggestions(form.author, knownAuthors);
   return (
     <main
       id="main-content"
@@ -221,14 +312,59 @@ export default function BookForm({ bookId }) {
             </label>
             <label className={labelClass}>
               Author *
-              <input
-                className={inputClass}
-                name="author"
-                value={form.author}
-                onChange={change}
-                placeholder="Author name"
-                required
-              />
+              <span className="relative block">
+                <input
+                  className={inputClass}
+                  name="author"
+                  value={form.author}
+                  onChange={(event) => {
+                    change(event);
+                    setAuthorSuggestionsOpen(true);
+                  }}
+                  onFocus={() => setAuthorSuggestionsOpen(true)}
+                  onBlur={() => setAuthorSuggestionsOpen(false)}
+                  autoComplete="off"
+                  aria-autocomplete="list"
+                  aria-expanded={
+                    authorSuggestionsOpen && authorSuggestions.length > 0
+                  }
+                  aria-controls="author-suggestions"
+                  placeholder="Author name"
+                  required
+                />
+                {authorSuggestionsOpen && authorSuggestions.length > 0 && (
+                  <ul
+                    className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 m-0 max-h-56 list-none overflow-y-auto rounded-xl border border-[#e6e2d8] bg-[#fffdf8] p-1.5 shadow-[0_14px_32px_#1b302322]"
+                    id="author-suggestions"
+                    role="listbox"
+                    aria-label="Author suggestions"
+                  >
+                    {authorSuggestions.map((author) => (
+                      <li key={author}>
+                        <button
+                          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm font-medium text-[#34463a] transition hover:bg-[#eff3eb] hover:text-[#245d3d]"
+                          type="button"
+                          role="option"
+                          aria-selected="false"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => {
+                            setForm((current) => ({ ...current, author }));
+                            setAuthorSuggestionsOpen(false);
+                          }}
+                        >
+                          <span>{author}</span>
+                          <span className="shrink-0 text-[10px] font-normal text-[#7b877b]">
+                            Use this author
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </span>
+              <span className="font-normal text-[10px] text-[#7b877b]">
+                Suggestions are based on authors already listed here.
+              </span>
             </label>
             <label className={labelClass}>
               Category *

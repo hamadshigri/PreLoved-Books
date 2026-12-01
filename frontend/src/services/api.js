@@ -29,6 +29,10 @@ export function getAvailableBooks(filters = {}) {
   return request("/api/books" + (query ? "?" + query : ""));
 }
 
+export function getBookAuthorSuggestions() {
+  return request("/api/books/suggestions/authors");
+}
+
 export function getBookById(id) {
   return request("/api/books/" + encodeURIComponent(id));
 }
