@@ -2,13 +2,29 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { loginUser, registerUser, saveSession } from "@/services/api";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  getSessionTokenSnapshot,
+  loginUser,
+  registerUser,
+  saveSession,
+  subscribeToSession,
+} from "@/services/api";
 import { FiArrowLeft, FiEye, FiEyeOff } from "react-icons/fi";
 
 export default function AuthForm({ mode, registered = false }) {
   const isRegister = mode === "register";
   const router = useRouter();
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const token = useSyncExternalStore(
+    subscribeToSession,
+    getSessionTokenSnapshot,
+    () => "",
+  );
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -23,6 +39,22 @@ export default function AuthForm({ mode, registered = false }) {
     : "";
   const inputClass =
     "min-h-11 w-full rounded-md border border-[#e2e0d7] bg-[#fffefa] px-3 text-sm text-[#1b3023] placeholder:text-[#a0a198] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84a888]";
+
+  useEffect(() => {
+    if (hydrated && token) router.replace("/dashboard");
+  }, [hydrated, router, token]);
+
+  if (!hydrated || token) {
+    return (
+      <main
+        id="main-content"
+        className="grid min-h-[60vh] place-items-center px-4 text-sm text-[#536258]"
+        role="status"
+      >
+        Checking your account...
+      </main>
+    );
+  }
 
   function change(event) {
     setForm((current) => ({
