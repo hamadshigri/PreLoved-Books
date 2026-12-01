@@ -5,8 +5,8 @@ const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 5 * 1024 * 1024,
-    files: 5,
+    fileSize: 4 * 1024 * 1024,
+    files: 1,
   },
   fileFilter(req, file, callback) {
     if (!allowedImageTypes.includes(file.mimetype)) {
@@ -18,7 +18,7 @@ const upload = multer({
 });
 
 const uploadBookImages = (req, res, next) => {
-  upload.array("images", 5)(req, res, (error) => {
+  upload.array("images", 1)(req, res, (error) => {
     if (error) {
       return res.status(400).json({ message: error.message });
     }

@@ -70,29 +70,32 @@ export async function uploadBookImages(token, files) {
     throw new Error("NEXT_PUBLIC_API_URL is not configured.");
   }
 
-  const formData = new FormData();
+  const uploadedImages = [];
 
-  files.forEach((file) => {
+  for (const file of files) {
+    const formData = new FormData();
     formData.append("images", file);
-  });
 
-  const response = await fetch(API_URL + "/api/books/images", {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      Authorization: "Bearer " + token,
-    },
-    body: formData,
-    cache: "no-store",
-  });
+    const response = await fetch(API_URL + "/api/books/images", {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        Authorization: "Bearer " + token,
+      },
+      body: formData,
+      cache: "no-store",
+    });
 
-  const data = await response.json().catch(() => {});
+    const data = await response.json().catch(() => {});
 
-  if (!response.ok) {
-    throw new Error(data.message || "Could not upload book images.");
+    if (!response.ok) {
+      throw new Error(data.message || "Could not upload book images.");
+    }
+
+    uploadedImages.push(...data.images);
   }
 
-  return data;
+  return { images: uploadedImages };
 }
 
 export function saveSession(token, user) {

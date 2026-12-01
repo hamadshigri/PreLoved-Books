@@ -23,6 +23,7 @@ const blank = {
   images: [],
   selectedImages: [],
 };
+const MAX_IMAGE_SIZE = 4 * 1024 * 1024;
 
 export default function BookForm({ bookId }) {
   const editing = Boolean(bookId);
@@ -86,6 +87,13 @@ export default function BookForm({ bookId }) {
 
   function selectImages(event) {
     const files = Array.from(event.target.files || []);
+    const oversizedFile = files.find((file) => file.size > MAX_IMAGE_SIZE);
+
+    if (oversizedFile) {
+      setError(`${oversizedFile.name} is larger than 4 MB.`);
+      event.target.value = "";
+      return;
+    }
     if (form.images.length + form.selectedImages.length + files.length > 5) {
       setError("You can add up to 5 images per listing.");
       event.target.value = "";
@@ -331,55 +339,55 @@ Serious buyers only. Contact for details."
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
               {form.images.map((src, index) =>
                 src ? (
-                <div
-                  className="relative aspect-[3/4] overflow-hidden rounded-lg border border-[#e6e2d8] bg-[#f3f1e9]"
-                  key={src + index}
-                >
-                  <Image
-                    className="h-full w-full object-contain p-2"
-                    src={src}
-                    alt={`Saved book image ${index + 1}`}
-                    width={160}
-                    height={210}
-                    unoptimized
-                  />
-
-                  <button
-                    className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-white text-[#8d332a] shadow hover:bg-[#fff0ee]"
-                    type="button"
-                    onClick={() => removeExistingImage(index)}
-                    aria-label={`Remove saved image ${index + 1}`}
+                  <div
+                    className="relative aspect-[3/4] overflow-hidden rounded-lg border border-[#e6e2d8] bg-[#f3f1e9]"
+                    key={src + index}
                   >
-                    <FiX className="h-4 w-4" />
-                  </button>
-                </div>
+                    <Image
+                      className="h-full w-full object-contain p-2"
+                      src={src}
+                      alt={`Saved book image ${index + 1}`}
+                      width={160}
+                      height={210}
+                      unoptimized
+                    />
+
+                    <button
+                      className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-white text-[#8d332a] shadow hover:bg-[#fff0ee]"
+                      type="button"
+                      onClick={() => removeExistingImage(index)}
+                      aria-label={`Remove saved image ${index + 1}`}
+                    >
+                      <FiX className="h-4 w-4" />
+                    </button>
+                  </div>
                 ) : null,
               )}
 
               {form.selectedImages.map((file, index) =>
                 selectedPreviews[index] ? (
-                <div
-                  className="relative aspect-[3/4] overflow-hidden rounded-lg border border-[#e6e2d8] bg-[#f3f1e9]"
-                  key={file.name + index}
-                >
-                  <Image
-                    className="h-full w-full object-contain p-2"
-                    src={selectedPreviews[index]}
-                    alt={`Selected book image: ${file.name}`}
-                    width={160}
-                    height={210}
-                    unoptimized
-                  />
-
-                  <button
-                    className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-white text-[#8d332a] shadow hover:bg-[#fff0ee]"
-                    type="button"
-                    onClick={() => removeSelectedImage(index)}
-                    aria-label={`Remove selected image ${file.name}`}
+                  <div
+                    className="relative aspect-[3/4] overflow-hidden rounded-lg border border-[#e6e2d8] bg-[#f3f1e9]"
+                    key={file.name + index}
                   >
-                    <FiX className="h-4 w-4" />
-                  </button>
-                </div>
+                    <Image
+                      className="h-full w-full object-contain p-2"
+                      src={selectedPreviews[index]}
+                      alt={`Selected book image: ${file.name}`}
+                      width={160}
+                      height={210}
+                      unoptimized
+                    />
+
+                    <button
+                      className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-white text-[#8d332a] shadow hover:bg-[#fff0ee]"
+                      type="button"
+                      onClick={() => removeSelectedImage(index)}
+                      aria-label={`Remove selected image ${file.name}`}
+                    >
+                      <FiX className="h-4 w-4" />
+                    </button>
+                  </div>
                 ) : null,
               )}
             </div>
