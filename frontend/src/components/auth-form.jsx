@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   getSessionTokenSnapshot,
   loginUser,
@@ -25,6 +25,7 @@ export default function AuthForm({ mode, registered = false }) {
     getSessionTokenSnapshot,
     () => "",
   );
+  const loginRedirectStarted = useRef(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -41,7 +42,9 @@ export default function AuthForm({ mode, registered = false }) {
     "min-h-11 w-full rounded-md border border-[#e2e0d7] bg-[#fffefa] px-3 text-sm text-[#1b3023] placeholder:text-[#a0a198] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84a888]";
 
   useEffect(() => {
-    if (hydrated && token) router.replace("/dashboard");
+    if (hydrated && token && !loginRedirectStarted.current) {
+      router.replace("/dashboard");
+    }
   }, [hydrated, router, token]);
 
   if (!hydrated || token) {
@@ -75,8 +78,18 @@ export default function AuthForm({ mode, registered = false }) {
           email: form.email,
           password: form.password,
         });
+        loginRedirectStarted.current = true;
         saveSession(data.token, data.user);
-        router.push("/dashboard");
+        const returnTo = new URLSearchParams(window.location.search).get(
+          "returnTo",
+        );
+        const safeReturnTo =
+          returnTo?.startsWith("/") &&
+          !returnTo.startsWith("//") &&
+          !returnTo.startsWith("/\\")
+            ? returnTo
+            : "/dashboard";
+        router.push(safeReturnTo);
       }
     } catch (err) {
       setError(err.message || "Please check your details and try again.");

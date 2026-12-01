@@ -7,8 +7,8 @@ import { getBookById, getBookSellerContact, getSessionTokenSnapshot, subscribeTo
 import {
   FiArrowLeft,
   FiBookOpen,
-  FiEye,
   FiHome,
+  FiLogIn,
   FiPhone,
   FiSearch,
 } from "react-icons/fi";
@@ -217,6 +217,81 @@ export default function BookDetailPage({ id }) {
           <p className="mb-4 mt-5 text-2xl font-bold text-[#245d3d]">
             Rs. {Number(book.price).toLocaleString("en-PK")}
           </p>
+          {book.status !== "sold" && (
+            <aside className="mb-7 max-w-[650px] rounded-2xl border border-[#dce5d7] bg-[linear-gradient(135deg,#f2f6ee_0%,#fffdf8_75%)] p-4 shadow-[0_14px_35px_-28px_#183c2966] sm:p-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-[.13em] text-[#4e7058]">
+                    Interested in this book?
+                  </span>
+                  <p className="mb-0 mt-1 text-xs leading-5 text-[#68766a]">
+                    {token
+                      ? "Reveal the seller's number to call or message them."
+                      : "Log in to see the seller's phone number and arrange a hand-off."}
+                  </p>
+                </div>
+                {!token ? (
+                  <Link
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#245d3d] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#163d29] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84a888] sm:w-auto"
+                    href={
+                      "/login?returnTo=" +
+                      encodeURIComponent("/books/" + id)
+                    }
+                  >
+                    <FiLogIn className="h-4 w-4" aria-hidden="true" />
+                    Buy It Now
+                  </Link>
+                ) : contactLoading ? (
+                  <button
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#245d3d] px-5 text-sm font-semibold text-white opacity-70 sm:w-auto"
+                    type="button"
+                    disabled
+                  >
+                    Loading number...
+                  </button>
+                ) : contactRevealed && sellerContact?.phone ? (
+                  <div className="grid w-full gap-2 sm:w-auto sm:grid-cols-2">
+                    <a
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#245d3d] px-4 text-sm font-semibold text-white transition hover:bg-[#163d29]"
+                      href={"tel:" + sellerContact.phone}
+                    >
+                      <FiPhone className="h-4 w-4" aria-hidden="true" />
+                      {sellerContact.phone}
+                    </a>
+                    {whatsapp && (
+                      <a
+                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#c8d8c5] bg-white px-4 text-sm font-semibold text-[#245d3d] transition hover:bg-[#f4f7f1]"
+                        href={whatsapp}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <FaWhatsapp className="h-5 w-5" aria-hidden="true" />
+                        WhatsApp
+                      </a>
+                    )}
+                  </div>
+                ) : contactRevealed ? (
+                  <p className="m-0 w-full text-sm font-medium text-[#7c5940] sm:w-auto">
+                    Seller hasn’t added a phone number.
+                  </p>
+                ) : (
+                  <button
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#245d3d] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#163d29] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84a888] sm:w-auto"
+                    type="button"
+                    onClick={revealSellerContact}
+                  >
+                    <FiPhone className="h-4 w-4" aria-hidden="true" />
+                    Show phone number
+                  </button>
+                )}
+              </div>
+              {contactError && (
+                <p className="mb-0 mt-3 text-xs text-[#994239]" role="alert">
+                  {contactError}
+                </p>
+              )}
+            </aside>
+          )}
           <p className="max-w-[600px] text-sm leading-7 text-[#536057]">
             {book.description}
           </p>
@@ -240,98 +315,27 @@ export default function BookDetailPage({ id }) {
               </dd>
             </div>
           </dl>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <article className="min-h-[205px] rounded-xl border border-[#e6e2d8] bg-[#fffefa] p-4">
+          <div className="mt-8 max-w-[520px]">
+            <article className="rounded-xl border border-[#e6e2d8] bg-[#fffefa] p-4 sm:p-5">
               <span className="text-[10px] font-bold uppercase tracking-[.13em] text-[#4e7058]">
                 The reader behind it
               </span>
-              <h2 className="mb-3 mt-1 font-serif text-base font-semibold">
+              <h2 className="mb-3 mt-1 font-serif text-lg font-semibold">
                 Seller information
               </h2>
-              <div className="mb-2 grid h-9 w-9 place-items-center rounded-full bg-[#d9e3d3] font-serif text-lg font-semibold text-[#245d3d]">
-                {(seller.name || "R").charAt(0).toUpperCase()}
-              </div>
-              <strong className="text-xs">
-                {seller.name || "Preloved Books seller"}
-              </strong>
-              <p className="my-1 text-xs text-[#777c73]">
-                Sharing a good read with its next owner.
-              </p>
-            </article>
-            <article className="min-h-[205px] rounded-xl border border-[#e6e2d8] bg-[#fffefa] p-4">
-              <span className="text-[10px] font-bold uppercase tracking-[.13em] text-[#4e7058]">
-                Make the connection
-              </span>
-              <h2 className="mb-2 mt-1 font-serif text-base font-semibold">
-                Interested in this book?
-              </h2>
-              <p className="my-1 text-xs text-[#777c73]">
-                Contact the seller directly and arrange a hand-off.
-              </p>
-              {book.status === "sold" ? (
-                <p className="text-xs text-[#994239]">
-                  This book has already been sold.
-                </p>
-              ) : !token ? (
-                <p className="text-xs text-[#777c73]">
-                  <Link className="font-semibold text-[#245d3d]" href="/login">
-                    Log in
-                  </Link>{" "}
-                  to view seller contact details.
-                </p>
-              ) : contactLoading ? (
-                <p className="text-xs text-[#777c73]">Loading seller contact...</p>
-              ) : contactError ? (
-                <p className="text-xs text-[#994239]" role="alert">
-                  {contactError}
-                </p>
-              ) : contactRevealed && sellerContact?.phone ? (
-                <div className="my-3 grid gap-2">
-                  <a
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#d8e2d5] bg-[#f6f8f3] px-3 text-sm font-semibold text-[#245d3d]"
-                    href={"tel:" + sellerContact.phone}
-                  >
-                    <FiPhone className="h-4 w-4" aria-hidden="true" />
-                    {sellerContact.phone}
-                  </a>
-                  {whatsapp && (
-                    <a
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#245d3d] px-3 text-xs font-semibold text-white hover:bg-[#163d29]"
-                      href={whatsapp}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <FaWhatsapp className="h-5 w-5" aria-hidden="true" />
-                      Chat on WhatsApp
-                    </a>
-                  )}
+              <div className="flex items-center gap-3">
+                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#d9e3d3] font-serif text-lg font-semibold text-[#245d3d]">
+                  {(seller.name || "R").charAt(0).toUpperCase()}
                 </div>
-              ) : contactRevealed ? (
-                <p className="text-xs text-[#994239]">
-                  Seller has not added a phone number.
-                </p>
-              ) : token ? (
-                <button
-                  className="my-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#245d3d] px-3 text-sm font-semibold text-white hover:bg-[#163d29] disabled:opacity-60"
-                  type="button"
-                  onClick={revealSellerContact}
-                  disabled={contactLoading}
-                >
-                  <FiEye className="h-4 w-4" aria-hidden="true" />
-                  Show phone number
-                </button>
-              ) : (
-                <p className="text-xs text-[#994239]">
-                  Seller has not added a phone number.
-                </p>
-              )}
-              <Link
-                href="/books"
-                className="inline-flex items-center gap-2 py-2 text-xs font-bold text-[#245d3d]"
-              >
-                <FiArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to
-                all books
-              </Link>
+                <div>
+                  <strong className="text-sm">
+                    {seller.name || "Preloved Books seller"}
+                  </strong>
+                  <p className="my-1 text-xs text-[#777c73]">
+                    Sharing a good read with its next owner.
+                  </p>
+                </div>
+              </div>
             </article>
           </div>
         </section>
