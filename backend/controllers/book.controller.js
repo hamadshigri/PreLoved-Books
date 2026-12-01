@@ -1,0 +1,336 @@
+import mongoose from "mongoose";
+import Book from "../models/book.model.js";
+
+const makeBookSlug = (title, id) => {
+  const titleSlug = title
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+
+  return `${titleSlug}-${id.toString().slice(-5)}`;
+};
+
+export const createBook = async (req, res) => {
+  try {
+    const { title, author, description, category, condition, price, images } =
+      req.body;
+    if (
+      !title ||
+      !author ||
+      !description ||
+      !category ||
+      !condition ||
+      price === undefined
+    ) {
+      return res.status(400).json({
+        message: "Please provide all required book details.",
+      });
+    }
+
+    const book = await Book.create({
+      title,
+      author,
+      description,
+      category,
+      condition,
+      price,
+      images,
+      seller: req.userId,
+    });
+
+    book.slug = makeBookSlug(book.title, book._id);
+
+    await book.save();
+
+    return res.status(201).json({
+      message: "Book listing created successfully.",
+      book,
+    });
+  } catch (error) {
+    console.error("Create book error:", error);
+
+    return res.status(500).json({
+      message: "Something went wrong while creating the listing.",
+    });
+  }
+};
+
+export const getAvailableBooks = async (req, res) => {
+  try {
+    const {
+      search,
+      category,
+      condition,
+      minPrice,
+      maxPrice,
+      sortBy = "newest",
+    } = req.query;
+
+    const parsedMinPrice =
+      minPrice !== undefined ? Number(minPrice) : undefined;
+    const parsedMaxPrice =
+      maxPrice !== undefined ? Number(maxPrice) : undefined;
+
+    if (
+      (parsedMinPrice !== undefined &&
+        (!Number.isFinite(parsedMinPrice) || parsedMinPrice < 0)) ||
+      (parsedMaxPrice !== undefined &&
+        (!Number.isFinite(parsedMaxPrice) || parsedMaxPrice < 0))
+    ) {
+      return res.status(400).json({
+        message: "Prices must be valid non-negative numbers.",
+      });
+    }
+
+    if (
+      parsedMinPrice !== undefined &&
+      parsedMaxPrice !== undefined &&
+      parsedMinPrice > parsedMaxPrice
+    ) {
+      return res.status(400).json({
+        message: "minPrice cannot be greater than maxPrice.",
+      });
+    }
+
+    const filter = { status: "available" };
+
+    if (search?.trim()) {
+      const searchRegex = new RegExp(search.trim(), "i");
+      filter.$or = [{ title: searchRegex }, { author: searchRegex }];
+    }
+    if (category?.trim()) {
+      filter.category = category.trim();
+    }
+    if (condition?.trim()) {
+      filter.condition = condition.trim();
+    }
+    if (parsedMinPrice !== undefined || parsedMaxPrice !== undefined) {
+      filter.price = {};
+      if (parsedMinPrice !== undefined) {
+        filter.price.$gte = parsedMinPrice;
+      }
+      if (parsedMaxPrice !== undefined) {
+        filter.price.$lte = parsedMaxPrice;
+      }
+    }
+
+    const sortOptions = {
+      newest: { createdAt: -1 },
+      "price-low": { price: 1, createdAt: -1 },
+      "price-high": { price: -1, createdAt: -1 },
+    };
+    const sort = sortOptions[sortBy] || sortOptions.newest;
+
+    const books = await Book.find(filter)
+      .populate("seller", "name")
+      .sort(sort);
+
+    return res.status(200).json({ count: books.length, books });
+  } catch (error) {
+    console.error("Get books error:", error);
+    return res.status(500).json({
+      message: "Something went wrong while fetching books.",
+    });
+  }
+};
+
+export const getBookById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const query = mongoose.isValidObjectId(id) ? { _id: id } : { slug: id };
+
+    const book = await Book.findOne(query).populate("seller", "name");
+
+    if (!book) {
+      return res.status(404).json({
+        message: "Book not found.",
+      });
+    }
+
+    return res.status(200).json({ book });
+  } catch (error) {
+    console.error("Get book error:", error);
+
+    return res.status(500).json({
+      message: "Something went wrong fetching the book.",
+    });
+  }
+};
+
+export const updateBook = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ message: "Book not found" });
+    }
+    const book = await Book.findById(id);
+    if (!book) {
+      return res.status(404).json({ message: "Book not found" });
+    }
+    if (book.seller.toString() !== req.userId) {
+      return res.status(403).json({
+        message: "You are not allowed to update this listing.",
+      });
+    }
+
+    const allowedFields = [
+      "title",
+      "author",
+      "description",
+      "category",
+      "condition",
+      "price",
+      "images",
+      "status",
+    ];
+
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        book[field] = req.body[field];
+      }
+    }
+
+    if (!book.slug || req.body.title !== undefined) {
+      book.slug = makeBookSlug(book.title, book._id);
+    }
+
+    await book.save();
+
+    return res.status(200).json({
+      message: "Book listing updated successfully.",
+      book,
+    });
+  } catch (error) {
+    console.error("Update book error:", error);
+
+    return res.status(500).json({
+      message: "Something went wrong while updating the listing.",
+    });
+  }
+};
+
+export const deleteBook = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({
+        message: "Book not found.",
+      });
+    }
+    const book = await Book.findById(id);
+
+    if (!book) {
+      return res.status(404).json({
+        message: "Book not found.",
+      });
+    }
+
+    if (book.seller.toString() !== req.userId) {
+      return res.status(403).json({
+        message: "You are not allowed to delete this listing.",
+      });
+    }
+
+    await book.deleteOne();
+
+    return res.status(200).json({
+      message: "Book listing deleted successfully.",
+    });
+  } catch (error) {
+    console.error("Delete book error:", error);
+
+    return res.status(500).json({
+      message: "Something went wrong while deleting the listing.",
+    });
+  }
+};
+
+export const markBookAsSold = async (req, res) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({
+        message: "Book not found.",
+      });
+    }
+
+    const book = await Book.findById(id);
+
+    if (!book) {
+      return res.status(404).json({
+        message: "Book not found.",
+      });
+    }
+
+    if (book.seller.toString() !== req.userId) {
+      return res.status(403).json({
+        message: "You are not allowed to update this listing.",
+      });
+    }
+
+    ((book.status = "sold"), await book.save());
+
+    return res.status(200).json({
+      message: "Book marked as sold.",
+      book,
+    });
+  } catch (error) {
+    console.error("Mark book as sold error:", error);
+    return res.status(500).json({
+      message: "Something went wrong while updating the listing.",
+    });
+  }
+};
+
+export const getMyListings = async (req, res) => {
+  try {
+    const books = await Book.find({ seller: req.userId }).sort({
+      createdAt: -1,
+    });
+
+    return res.status(200).json({
+      count: books.length,
+      books,
+    });
+  } catch (error) {
+    console.error("Get my listings error:", error);
+
+    return res.status(500).json({
+      message: "Something went wrong while fetching your listings.",
+    });
+  }
+};
+
+export const getBookSellerContact = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const query = mongoose.isValidObjectId(id) ? { _id: id } : { slug: id };
+
+    const book = await Book.findOne(query).populate("seller", "name phone");
+
+    if (!book) {
+      return res.status(404).json({ message: "Book not found." });
+    }
+
+    if (book.status === "sold") {
+      return res.status(409).json({
+        message: "This book is no longer available.",
+      });
+    }
+    return res.status(200).json({
+      seller: {
+        name: book.seller?.name,
+        phone: book.seller?.phone,
+      },
+    });
+  } catch (error) {
+    console.error("Get seller contact error:", error);
+    return res.status(500).json({
+      message: "Could not retrieve seller contact details.",
+    });
+  }
+};
