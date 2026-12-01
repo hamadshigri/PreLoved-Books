@@ -4,7 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getBookById, getBookSellerContact, getSessionTokenSnapshot, subscribeToSession, } from "@/services/api";
-import { FiArrowLeft, FiEye, FiPhone } from "react-icons/fi";
+import {
+  FiArrowLeft,
+  FiBookOpen,
+  FiEye,
+  FiHome,
+  FiPhone,
+  FiSearch,
+} from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 
 export default function BookDetailPage({ id }) {
@@ -51,23 +58,76 @@ export default function BookDetailPage({ id }) {
         <div className="min-h-52 animate-pulse rounded-xl bg-[#eeece4]" />
       </main>
     );
-  if (error || !book)
+  if (error || !book) {
+    const listingMissing =
+      !error || /not found|could not be found/i.test(error);
+
     return (
       <main
         id="main-content"
-        className="mx-auto min-h-[500px] w-full max-w-[1220px] px-4 py-20 sm:px-8"
+        className="relative isolate grid min-h-[66vh] place-items-center overflow-hidden bg-[radial-gradient(ellipse_at_top,_#edf2e8_0%,_#fffdf8_48%,_#f8f4eb_100%)] px-4 py-12 sm:px-8 sm:py-16"
       >
-        <p className="rounded-lg border border-[#ebcac5] bg-[#fff5f2] p-4 text-sm text-[#8d332a]">
-          {error || "This book could not be found."}
-        </p>
-        <Link
-          className="inline-flex min-h-11 items-center rounded-lg border border-[#b6b9ae] px-5 text-sm font-semibold hover:bg-[#f3f6ef]"
-          href="/books"
-        >
-          Back to browsing
-        </Link>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-24 top-14 h-64 w-64 rounded-full border border-[#dce5d7] sm:left-[10%]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full border border-[#e8e0d1]"
+        />
+        <section className="relative mx-auto grid w-full max-w-[900px] items-center gap-8 rounded-[28px] border border-[#e9e4d9] bg-[#fffdf8]/90 p-6 text-center shadow-[0_24px_80px_-45px_#183c2955] sm:p-10 lg:grid-cols-[.8fr_1.2fr] lg:gap-12 lg:p-14 lg:text-left">
+          <div
+            aria-hidden="true"
+            className="mx-auto grid h-40 w-40 place-items-center rounded-full bg-[#edf1e6] sm:h-48 sm:w-48"
+          >
+            <div className="grid h-28 w-28 place-items-center rounded-[28px] border border-white bg-[#f8f6ee] text-[#245d3d] shadow-[0_18px_38px_-25px_#183c2966] sm:h-36 sm:w-36">
+              <FiBookOpen className="h-16 w-16 sm:h-[76px] sm:w-[76px]" />
+            </div>
+          </div>
+
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#dce5d7] bg-[#f1f4ec] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.12em] text-[#42664b]">
+              <FiBookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              {listingMissing ? "Listing not found" : "A little pause"}
+            </span>
+            <h1 className="mt-5 font-serif text-3xl font-semibold leading-tight tracking-[-.04em] text-[#1b3023] sm:text-4xl">
+              {listingMissing
+                ? "This book is no longer on this shelf."
+                : "We couldn't load this book."}
+            </h1>
+            <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-[#617064] lg:mx-0">
+              {listingMissing
+                ? "The link may be incorrect, or the seller may have removed the listing. Browse the marketplace to find another good read."
+                : "There was a problem reaching the marketplace. Please try again in a moment, or browse the other available books."}
+            </p>
+            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+              <Link
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#245d3d] px-5 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_#163d29] transition hover:-translate-y-0.5 hover:bg-[#163d29] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84a888]"
+                href="/books"
+              >
+                <FiSearch className="h-4 w-4" aria-hidden="true" />
+                Browse all books
+              </Link>
+              <Link
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9d8cb] bg-[#fffdf8] px-5 text-sm font-semibold text-[#34463a] transition hover:border-[#a9b9a7] hover:bg-[#f4f6f0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84a888]"
+                href="/"
+              >
+                <FiHome className="h-4 w-4" aria-hidden="true" />
+                Back to home
+              </Link>
+            </div>
+            <Link
+              href="/books"
+              className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-[#657468] transition hover:text-[#245d3d]"
+            >
+              <FiArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Return to the marketplace
+            </Link>
+          </div>
+        </section>
       </main>
     );
+  }
 
   const seller = book.seller || {};
   const phone = (sellerContact?.phone || "").replace(/\D/g, "").replace(/^0/, "92");
