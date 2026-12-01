@@ -8,7 +8,15 @@ import {
   getSessionTokenSnapshot,
   subscribeToSession,
 } from "@/services/api";
-import { FiBookOpen, FiSearch, FiUser, FiChevronDown, FiLogOut } from "react-icons/fi";
+import {
+  FiBookOpen,
+  FiSearch,
+  FiUser,
+  FiChevronDown,
+  FiLogOut,
+  FiLogIn,
+  FiUserPlus,
+} from "react-icons/fi";
 
 export default function SiteHeader() {
   const token = useSyncExternalStore(
@@ -45,6 +53,12 @@ export default function SiteHeader() {
     setAccountMenuOpen(false);
     clearSession();
     router.push("/");
+  }
+
+  function openAuthPage(path) {
+    setAccountMenuOpen(false);
+    clearSession();
+    router.push(path);
   }
 
   const navLink =
@@ -124,6 +138,24 @@ export default function SiteHeader() {
                   >
                     My account
                   </Link>
+                  <button
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-[#34463a] transition hover:bg-[#eff3eb] hover:text-[#245d3d]"
+                    type="button"
+                    role="menuitem"
+                    onClick={() => openAuthPage("/login")}
+                  >
+                    <FiLogIn className="h-4 w-4" aria-hidden="true" />
+                    Switch account
+                  </button>
+                  <button
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-[#34463a] transition hover:bg-[#eff3eb] hover:text-[#245d3d]"
+                    type="button"
+                    role="menuitem"
+                    onClick={() => openAuthPage("/register")}
+                  >
+                    <FiUserPlus className="h-4 w-4" aria-hidden="true" />
+                    Create another account
+                  </button>
                   <button
                     className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-[#8d332a] transition hover:bg-[#fff0ee]"
                     type="button"
