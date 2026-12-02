@@ -290,7 +290,7 @@ export default function BookDetailPage({ id }) {
                     }
                   >
                     <FiLogIn className="h-4 w-4" aria-hidden="true" />
-                    Buy It Now
+                    Contact Seller
                   </Link>
                 ) : contactLoading ? (
                   <button
@@ -327,7 +327,7 @@ export default function BookDetailPage({ id }) {
                   </p>
                 ) : (
                   <button
-                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#245d3d] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#163d29] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84a888] sm:w-auto"
+                    className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#245d3d] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#163d29] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84a888] sm:w-auto"
                     type="button"
                     onClick={revealSellerContact}
                   >

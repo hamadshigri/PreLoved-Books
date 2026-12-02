@@ -159,7 +159,7 @@ export default function HomePage() {
             <i className="absolute left-[27px] top-6 h-[18px] w-[3px] rounded bg-[#9eb49a]" />
           </div>
           <span className="absolute right-4 top-6 z-20 rotate-3 rounded-md bg-[#fffdf8] px-3 py-2 text-[9px] text-[#536258] shadow">
-            Pass a story along <b className="ml-1 text-sm text-[#245d3d]">✳</b>
+            Pass a story along
           </span>
         </div>
       </section>
