@@ -91,6 +91,12 @@ export const loginUser = async (req, res) => {
       });
     }
 
+    if (user.isActive === false) {
+      return res.status(403).json({
+        message: "This account has been suspended. Contact support for help.",
+      });
+    }
+
     if (!process.env.JWT_SECRET) {
       throw new Error("JWT_SECRET is not defined.");
     }
@@ -107,6 +113,7 @@ export const loginUser = async (req, res) => {
         name: user.name,
         email: user.email,
         phone: user.phone,
+        role: user.role || "user",
       },
     });
   } catch (error) {

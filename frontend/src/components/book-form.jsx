@@ -453,7 +453,7 @@ Serious buyers only. Contact for details."
             Book photos
           </h2>
           <p className="mb-4 text-xs text-[#777c73]">
-            Choose up to 5 JPG, PNG, or WebP images. Each image can be up to 5
+            Choose up to 5 JPG, PNG, or WebP images. Each image can be up to 4
             MB.
           </p>
           <label className={labelClass}>

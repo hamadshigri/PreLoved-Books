@@ -36,6 +36,25 @@ export function getBookAuthorSuggestions() {
 export function getBookById(id) {
   return request("/api/books/" + encodeURIComponent(id));
 }
+
+export function getAdminUsers(token, { search = "", page = 1, limit = 20 } = {}) {
+  const params = new URLSearchParams({
+    search,
+    page: String(page),
+    limit: String(limit),
+  });
+
+  return request("/api/admin/users?" + params.toString(), { token });
+}
+
+export function setUserActiveStatus(token, userId, isActive) {
+  return request("/api/admin/users/" + encodeURIComponent(userId) + "/status", {
+    method: "PATCH",
+    token,
+    body: { isActive },
+  });
+}
+
 export function loginUser(credentials) {
   return request("/api/users/login", { method: "POST", body: credentials });
 }

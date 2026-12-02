@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   clearSession,
   getSessionTokenSnapshot,
+  getSessionUserSnapshot,
   subscribeToSession,
 } from "@/services/api";
 import {
@@ -14,6 +15,7 @@ import {
   FiUser,
   FiChevronDown,
   FiLogOut,
+  FiShield,
 } from "react-icons/fi";
 
 export default function SiteHeader() {
@@ -22,6 +24,17 @@ export default function SiteHeader() {
     getSessionTokenSnapshot,
     () => "",
   );
+  const userSnapshot = useSyncExternalStore(
+    subscribeToSession,
+    getSessionUserSnapshot,
+    () => "",
+  );
+  let user = null;
+  try {
+    user = JSON.parse(userSnapshot || "null");
+  } catch {
+    user = null;
+  }
   const router = useRouter();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const accountMenuRef = useRef(null);
@@ -122,6 +135,17 @@ export default function SiteHeader() {
                   role="menu"
                   aria-label="Account options"
                 >
+                  {user?.role === "admin" && (
+                    <Link
+                      className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold text-[#245d3d] transition hover:bg-[#eff3eb]"
+                      href="/dashboard"
+                      role="menuitem"
+                      onClick={() => setAccountMenuOpen(false)}
+                    >
+                      <FiShield className="h-4 w-4" aria-hidden="true" />
+                      Manage users
+                    </Link>
+                  )}
                   <Link
                     className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#34463a] transition hover:bg-[#eff3eb] hover:text-[#245d3d]"
                     href="/dashboard"

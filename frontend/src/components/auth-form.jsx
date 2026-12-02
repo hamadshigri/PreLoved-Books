@@ -267,7 +267,7 @@ export default function AuthForm({ mode, registered = false }) {
             </div>
           )}
           <button
-            className="mt-1 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[#245d3d] px-5 text-sm font-semibold text-white hover:bg-[#163d29] disabled:opacity-60"
+            className="mt-1 inline-flex min-h-12 cursor-pointer w-full items-center justify-center rounded-lg bg-[#245d3d] px-5 text-sm font-semibold text-white hover:bg-[#163d29] disabled:opacity-60"
             disabled={loading}
           >
             {loading
@@ -287,8 +287,28 @@ export default function AuthForm({ mode, registered = false }) {
           </Link>
         </p>
         <p className="mt-6 text-center text-[10px] leading-relaxed text-[#8a8f85]">
-          By continuing, you agree to use Preloved Books respectfully and keep your
-          account details secure.
+          {isRegister ? (
+            <>
+              By creating an account, you agree to our{" "}
+              <Link className="font-semibold text-[#a84f35] underline" href="/terms">
+                Terms and Conditions
+              </Link>{" "}
+              and acknowledge our{" "}
+              <Link className="font-semibold text-[#a84f35] underline" href="/privacy">
+                Privacy Policy
+              </Link>
+              .
+            </>
+          ) : (
+            <>
+              By continuing, you agree to use Preloved Books respectfully and keep your
+              account details secure. Read our{" "}
+              <Link className="font-semibold text-[#a84f35] underline" href="/privacy">
+                Privacy Policy
+              </Link>
+              .
+            </>
+          )}
         </p>
       </section>
     </main>

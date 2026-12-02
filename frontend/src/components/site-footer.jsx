@@ -28,6 +28,12 @@ export default function SiteFooter() {
           <a className="hover:text-white" href="mailto:hello@bookhaven.pk">
             Contact us
           </a>
+          <Link className="hover:text-white" href="/privacy">
+            Privacy Policy
+          </Link>
+          <Link className="hover:text-white" href="/terms">
+            Terms and Conditions
+          </Link>
         </nav>
         <small className="col-span-full text-[11px] text-[#c4cfc2]">
           © {new Date().getFullYear()} Preloved Books. Made for readers in

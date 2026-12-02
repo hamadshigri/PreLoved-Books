@@ -21,6 +21,7 @@ import {
   FiBookOpen,
   FiRefreshCw,
 } from "react-icons/fi";
+import AdminUsersPage from "@/components/admin-users-page";
 
 export default function DashboardPage() {
   const [books, setBooks] = useState([]);
@@ -55,11 +56,12 @@ export default function DashboardPage() {
       router.replace("/login");
       return;
     }
+    if (user?.role === "admin") return;
     getMyListings(token)
       .then((data) => setBooks(data.books))
       .catch((err) => setError(err.message || "Could not load your listings."))
       .finally(() => setLoading(false));
-  }, [hydrated, router, token]);
+  }, [hydrated, router, token, user?.role]);
   async function markSold(id) {
     setBusyId(id);
     try {
@@ -108,6 +110,8 @@ export default function DashboardPage() {
   const sold = books.filter((book) => book.status === "sold").length;
   const primary =
     "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#245d3d] px-5 text-sm font-semibold text-white hover:bg-[#163d29] disabled:opacity-60";
+
+  if (user?.role === "admin") return <AdminUsersPage />;
 
   return (
     <main
