@@ -108,7 +108,6 @@ export default function AuthForm({ mode, registered = false }) {
           href="/"
           className="inline-flex items-center gap-2 text-lg font-bold tracking-tight"
         >
-          <span className="text-xl text-[#245d3d]">✳</span>
           <span>Preloved Books</span>
         </Link>
         <div className="relative z-10 mt-7 max-w-sm md:mt-20">
@@ -135,9 +134,6 @@ export default function AuthForm({ mode, registered = false }) {
           </span>
           <span className="absolute bottom-[107px] right-0 grid h-[52px] w-[285px] rotate-1 place-items-center rounded bg-[#d8c5a6] text-[11px] font-bold tracking-[.15em] text-[#314934] shadow-lg">
             PASS IT ON
-          </span>
-          <span className="absolute left-4 top-0 z-10 text-6xl text-[#658754]">
-            ✳
           </span>
         </div>
         <p className="absolute bottom-6 left-8 hidden max-w-[260px] font-serif text-sm italic md:block">
