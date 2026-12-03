@@ -20,6 +20,7 @@ import {
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import BookCard from "@/components/book-card";
+import SaveBookButton from "@/components/save-book-button";
 
 export default function BookDetailPage({ id }) {
   const [book, setBook] = useState(null);
@@ -261,9 +262,12 @@ export default function BookDetailPage({ id }) {
             )}
             <span className="text-xs text-[#777c73]">{book.category}</span>
           </div>
-          <h1 className="mb-1 mt-4 font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-[43px]">
-            {book.title}
-          </h1>
+          <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+            <h1 className="mb-1 font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-[43px]">
+              {book.title}
+            </h1>
+            <SaveBookButton book={book} showLabel />
+          </div>
           <p className="m-0 text-sm text-[#536258]">by {book.author}</p>
           <p className="mb-4 mt-5 text-2xl font-bold text-[#245d3d]">
             Rs. {Number(book.price).toLocaleString("en-PK")}

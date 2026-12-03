@@ -19,12 +19,14 @@ async function request(path, options = {}) {
   return data;
 }
 
-export function getAvailableBooks(filters = {}) {
+export function getAvailableBooks(filters = {}, { page = 1, limit = 8 } = {}) {
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
     if (value !== "" && value !== undefined && value !== null)
       params.set(key, value);
   });
+  params.set("page", String(page));
+  params.set("limit", String(limit));
   const query = params.toString();
   return request("/api/books" + (query ? "?" + query : ""));
 }
@@ -37,7 +39,26 @@ export function getBookById(id) {
   return request("/api/books/" + encodeURIComponent(id));
 }
 
-export function getAdminUsers(token, { search = "", page = 1, limit = 20 } = {}) {
+export function getSavedBooks(token) {
+  return request("/api/books/saved", { token });
+}
+
+export function saveBookForLater(token, bookId) {
+  return request("/api/books/" + encodeURIComponent(bookId) + "/save", {
+    method: "POST",
+    token,
+    body: {},
+  });
+}
+
+export function removeSavedBook(token, bookId) {
+  return request("/api/books/" + encodeURIComponent(bookId) + "/save", {
+    method: "DELETE",
+    token,
+  });
+}
+
+export function getAdminUsers(token, { search = "", page = 1, limit = 8 } = {}) {
   const params = new URLSearchParams({
     search,
     page: String(page),

@@ -2,6 +2,7 @@ import { DM_Sans, Lora } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
+import { SavedBooksProvider } from "@/components/saved-books-provider";
 
 const dmSans = DM_Sans({ variable: "--font-dm-sans", subsets: ["latin"] });
 const lora = Lora({ variable: "--font-lora", subsets: ["latin"] });
@@ -21,9 +22,11 @@ export default function RootLayout({ children }) {
         >
           Skip to content
         </a>
-        <SiteHeader />
-        {children}
-        <SiteFooter />
+        <SavedBooksProvider>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </SavedBooksProvider>
       </body>
     </html>
   );

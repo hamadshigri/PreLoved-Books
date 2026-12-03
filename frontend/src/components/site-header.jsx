@@ -16,6 +16,7 @@ import {
   FiChevronDown,
   FiLogOut,
   FiShield,
+  FiHeart,
 } from "react-icons/fi";
 
 export default function SiteHeader() {
@@ -147,6 +148,15 @@ export default function SiteHeader() {
                     </Link>
                   )}
                   <Link
+                    className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-[#34463a] transition hover:bg-[#eff3eb] hover:text-[#245d3d]"
+                    href="/saved-books"
+                    role="menuitem"
+                    onClick={() => setAccountMenuOpen(false)}
+                  >
+                    <FiHeart className="h-4 w-4" aria-hidden="true" />
+                    Saved books
+                  </Link>
+                  <Link
                     className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#34463a] transition hover:bg-[#eff3eb] hover:text-[#245d3d]"
                     href="/dashboard"
                     role="menuitem"
@@ -199,6 +209,12 @@ export default function SiteHeader() {
           href="/dashboard"
         >
           My listings
+        </Link>
+        <Link
+          className="py-2 text-xs font-semibold text-[#435548]"
+          href="/saved-books"
+        >
+          Saved
         </Link>
       </nav>
     </header>

@@ -6,9 +6,12 @@ import {
   getAvailableBooks,
   getBookAuthorSuggestions,
   getBookById,
+  getSavedBooks,
   getBookSellerContact,
   getMyListings,
   markBookAsSold,
+  saveBook,
+  unsaveBook,
   updateBook,
 } from "../controllers/book.controller.js";
 import uploadBookImagesMiddleware from "../middlewares/book-image-upload.middleware.js";
@@ -18,8 +21,11 @@ const router = express.Router();
 
 router.get("/", getAvailableBooks);
 router.get("/suggestions/authors", getBookAuthorSuggestions);
+router.get("/saved", authMiddleware, getSavedBooks);
 router.get("/my-listings", authMiddleware, getMyListings);
 router.post("/", authMiddleware, createBook);
+router.post("/:id/save", authMiddleware, saveBook);
+router.delete("/:id/save", authMiddleware, unsaveBook);
 router.post(
   "/images",
   authMiddleware,

@@ -7,10 +7,12 @@ Preloved Books is an OLX-style marketplace for buying and selling second-hand bo
 ### Marketplace
 
 - Responsive homepage with featured books, popular categories, and a “How it works” section.
-- Browse available books and view individual book details, including images, author, category, condition, price, listing date, and seller name.
+- Browse available books in batches of 8 and view individual book details, including images, author, category, condition, price, listing date, and seller name.
 - Search books by title or author; filter by category, condition, and price range; sort by newest, lowest price, or highest price.
 - Search suggestions for books and authors, plus author suggestions when creating a listing.
 - Related books on book detail pages.
+- Signed-in buyers can save and remove books from cards or detail pages and revisit them at `/saved-books`.
+- Saved books remain visible if a listing is marked sold; deleting a listing also clears its saved references.
 - Book URLs use a readable title slug and a short ID suffix.
 - Custom not-found page and useful not-found experience for invalid book links.
 
@@ -125,6 +127,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `/dashboard/books/new` | Create a listing |
 | `/dashboard/books/[id]/edit` | Edit a listing |
 | `/profile` | View profile details |
+| `/saved-books` | View or remove saved books |
 | `/privacy` | Privacy Policy |
 | `/terms` | Terms and Conditions |
 
@@ -143,16 +146,19 @@ All endpoints are served by Express under `/api`. Protected endpoints expect a J
 
 | Method | Endpoint | Access | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/books` | Public | Browse available books; supports search and filters |
+| `GET` | `/api/books` | Public | Browse available books; supports search, filters, sorting, and `page`/`limit` pagination (8 per page by default) |
 | `GET` | `/api/books/suggestions/authors` | Public | Get existing author names for suggestions |
 | `GET` | `/api/books/:id` | Public | Get a book by MongoDB ID or slug |
 | `GET` | `/api/books/my-listings` | Signed in | Get the current user's listings |
+| `GET` | `/api/books/saved` | Signed in | Get the current user's saved books |
 | `GET` | `/api/books/:id/contact` | Signed in | Reveal seller contact details |
 | `POST` | `/api/books` | Signed in | Create a listing |
+| `POST` | `/api/books/:id/save` | Signed in | Save an available book |
 | `POST` | `/api/books/images` | Signed in | Upload book images to Cloudinary |
 | `PATCH` | `/api/books/:id` | Listing owner | Update a listing |
 | `PATCH` | `/api/books/:id/sold` | Listing owner | Mark a listing sold |
 | `DELETE` | `/api/books/:id` | Listing owner | Delete a listing |
+| `DELETE` | `/api/books/:id/save` | Signed in | Remove a book from saved books |
 
 Browse filters include `search`, `category`, `condition`, `minPrice`, `maxPrice`, and `sortBy` (`newest`, `price-low`, or `price-high`).
 

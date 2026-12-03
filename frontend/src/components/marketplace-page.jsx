@@ -52,18 +52,37 @@ export default function MarketplacePage({
   initialFilters: providedFilters = initialFilters,
 }) {
   const [filters, setFilters] = useState(providedFilters);
+  const [appliedFilters, setAppliedFilters] = useState(providedFilters);
   const [books, setBooks] = useState([]);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 12,
+    total: 0,
+    pages: 1,
+    hasMore: false,
+  });
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const [loadMoreError, setLoadMoreError] = useState("");
   const [searchSuggestions, setSearchSuggestions] = useState([]);
   const [searchSuggestionsLoading, setSearchSuggestionsLoading] = useState(false);
   const [searchSuggestionsOpen, setSearchSuggestionsOpen] = useState(false);
   async function loadBooks(values = filters) {
     setLoading(true);
     setError("");
+    setLoadMoreError("");
+    setAppliedFilters(values);
     try {
-      const data = await getAvailableBooks(values);
+      const data = await getAvailableBooks(values, { page: 1, limit: 8 });
       setBooks(data.books);
+      setPagination(data.pagination || {
+        page: 1,
+        limit: 8,
+        total: data.count || data.books.length,
+        pages: 1,
+        hasMore: false,
+      });
     } catch (err) {
       setError(err.message || "Could not load listings.");
     } finally {
@@ -72,10 +91,39 @@ export default function MarketplacePage({
   }
   useEffect(() => {
     getAvailableBooks(providedFilters)
-      .then((data) => setBooks(data.books))
+      .then((data) => {
+        setBooks(data.books);
+        setAppliedFilters(providedFilters);
+        setPagination(data.pagination || {
+          page: 1,
+          limit: 8,
+          total: data.count || data.books.length,
+          pages: 1,
+          hasMore: false,
+        });
+      })
       .catch((err) => setError(err.message || "Could not load listings."))
       .finally(() => setLoading(false));
   }, [providedFilters]);
+
+  async function loadMoreBooks() {
+    if (!pagination.hasMore || loadingMore) return;
+
+    setLoadingMore(true);
+    setLoadMoreError("");
+    try {
+      const data = await getAvailableBooks(appliedFilters, {
+        page: pagination.page + 1,
+        limit: pagination.limit,
+      });
+      setBooks((current) => [...current, ...data.books]);
+      setPagination(data.pagination);
+    } catch (err) {
+      setLoadMoreError(err.message || "Could not load more books.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   useEffect(() => {
     const query = filters.search.trim();
@@ -351,7 +399,7 @@ export default function MarketplacePage({
               <span className="text-sm font-bold">
                 {loading
                   ? "Finding books…"
-                  : books.length + (books.length === 1 ? " book" : " books")}
+                  : `Showing ${books.length} of ${pagination.total} ${pagination.total === 1 ? "book" : "books"}`}
               </span>
               <span className="ml-1 text-xs text-[#777c73]">
                 ready for a new home
@@ -402,6 +450,26 @@ export default function MarketplacePage({
           ) : (
             <div className="[&>div]:grid-cols-2 [&>div]:gap-3 sm:[&>div]:grid-cols-3 xl:[&>div]:grid-cols-4">
               <BookGrid books={books} />
+            </div>
+          )}
+          {!loading && !error && pagination.hasMore && (
+            <div className="mt-8 flex flex-col items-center gap-3">
+              {loadMoreError && (
+                <p className="m-0 text-sm text-[#933c31]" role="alert">
+                  {loadMoreError}
+                </p>
+              )}
+              <button
+                className="inline-flex min-h-11 items-center cursor-pointer justify-center gap-2 rounded-lg border border-[#d7d2c7] bg-white px-6 text-sm font-semibold text-[#34463a] transition hover:border-[#245d3d] hover:bg-[#f3f6ef] disabled:cursor-wait disabled:opacity-60"
+                type="button"
+                onClick={loadMoreBooks}
+                disabled={loadingMore}
+              >
+                {loadingMore && (
+                  <FiRefreshCw className="h-4 w-4 animate-spin" aria-hidden="true" />
+                )}
+                {loadingMore ? "Loading books..." : "Load more books"}
+              </button>
             </div>
           )}
         </section>

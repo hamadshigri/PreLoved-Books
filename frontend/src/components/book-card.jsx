@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiTag } from "react-icons/fi";
+import SaveBookButton from "@/components/save-book-button";
 
 const coverColors = [
   "bg-[#e8d4b8]",
@@ -18,17 +19,18 @@ export default function BookCard({ book, index = 0 }) {
 
   return (
     <article className="min-w-0 rounded-xl border border-[#e8e4d9] bg-[#fffdf8] p-2.5 transition duration-200 hover:-translate-y-1 hover:shadow-[0_13px_24px_#26352716]">
-      <Link
-        className="block"
-        href={bookUrl}
-        aria-label={"View " + book.title}
-      >
-        <div
-          className={
-            "grid h-[clamp(175px,20vw,245px)] place-items-center overflow-hidden rounded-md " +
-            coverColors[index % coverColors.length]
-          }
+      <div className="relative">
+        <Link
+          className="block"
+          href={bookUrl}
+          aria-label={"View " + book.title}
         >
+          <div
+            className={
+              "relative grid h-[clamp(175px,20vw,245px)] place-items-center overflow-hidden rounded-md " +
+              coverColors[index % coverColors.length]
+            }
+          >
           {image ? (
             <Image
               className="h-full w-full object-contain p-2"
@@ -50,8 +52,17 @@ export default function BookCard({ book, index = 0 }) {
               </span>
             </div>
           )}
+            {book.status === "sold" && (
+              <span className="absolute left-2 top-2 rounded-full bg-[#493a32]/90 px-2.5 py-1 text-[10px] font-bold text-white">
+                Sold
+              </span>
+            )}
+          </div>
+        </Link>
+        <div className="absolute right-2 top-2 z-10">
+          <SaveBookButton book={book} />
         </div>
-      </Link>
+      </div>
       <div className="px-1 pt-3">
         <Link
           className="block truncate font-serif text-sm font-semibold text-[#1b3023]"

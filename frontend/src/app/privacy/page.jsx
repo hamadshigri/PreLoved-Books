@@ -16,13 +16,14 @@ const sections = [
     title: "Information we collect",
     content: [
       "When you register, we collect your name, email address, password, and any phone number you choose to provide. Passwords are stored in hashed form. When you create a listing, we collect its book details, price, condition, description, category, and uploaded images. We also receive information you send when you contact us.",
+      "If you save a book, we store a reference to that listing in your account so it appears in your Saved Books page. You can remove saved books from that page at any time.",
       "Our service may process basic technical information needed to deliver and protect the website, such as request and error data. We do not currently offer online payments, delivery tracking, or an internal messaging service.",
     ],
   },
   {
     title: "How we use information",
     content: [
-      "We use information to create and manage accounts, display and manage book listings, let logged-in buyers request a seller’s phone number, respond to support requests, maintain website security, prevent misuse, and meet applicable legal obligations.",
+      "We use information to create and manage accounts, display and manage book listings, maintain your saved books, let logged-in buyers request a seller’s phone number, respond to support requests, maintain website security, prevent misuse, and meet applicable legal obligations.",
       "We do not currently use account details to send marketing messages. If that changes, we will update this policy and provide any choices required by law.",
     ],
   },
