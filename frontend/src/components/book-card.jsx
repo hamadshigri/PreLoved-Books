@@ -40,7 +40,7 @@ export default function BookCard({ book, index = 0 }) {
                   style={{
                     width: "auto",
                     height: "auto",
-                    maxWidth: "78%",
+                    maxWidth: "65%",
                     maxHeight: "84%",
                     objectFit: "contain",
                     objectPosition: "center",

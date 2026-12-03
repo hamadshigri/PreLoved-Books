@@ -185,11 +185,12 @@ export default function SiteHeader() {
                     Saved books
                   </Link>
                   <Link
-                    className="block rounded-lg px-3 py-2.5 text-sm font-medium text-[#34463a] transition hover:bg-[#eff3eb] hover:text-[#245d3d]"
+                    className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-[#34463a] transition hover:bg-[#eff3eb] hover:text-[#245d3d]"
                     href="/dashboard"
                     role="menuitem"
                     onClick={() => setAccountMenuOpen(false)}
                   >
+                    <FiUser className="h-4 w-4" aria-hidden="true" />
                     My account
                   </Link>
                   <button
