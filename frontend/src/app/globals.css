@@ -3,4 +3,5 @@
 @theme inline {
   --font-sans: var(--font-dm-sans);
   --font-serif: var(--font-lora);
+  --font-display: var(--font-oswald);
 }

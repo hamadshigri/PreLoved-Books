@@ -18,7 +18,7 @@ export default function BookCard({ book, index = 0 }) {
   const bookUrl = "/books/" + (book.slug || book._id);
 
   return (
-    <article className="min-w-0 rounded-xl border border-[#e8e4d9] bg-[#fffdf8] p-2.5 transition duration-200 hover:-translate-y-1 hover:shadow-[0_13px_24px_#26352716]">
+    <article className="min-w-0 bg-transparent transition duration-200 hover:-translate-y-1">
       <div className="relative">
         <Link
           className="block"
@@ -27,13 +27,12 @@ export default function BookCard({ book, index = 0 }) {
         >
           <div
             className={
-              "relative grid h-[clamp(175px,20vw,245px)] place-items-center overflow-hidden rounded-md " +
-              coverColors[index % coverColors.length]
+              "relative grid h-[clamp(190px,22vw,285px)] place-items-center overflow-hidden bg-white"
             }
           >
           {image ? (
             <Image
-              className="h-full w-full object-contain p-2"
+              className="h-full w-full object-contain p-5 sm:p-7"
               src={image}
               alt={"Cover of " + book.title}
               width={300}
@@ -41,7 +40,7 @@ export default function BookCard({ book, index = 0 }) {
               unoptimized
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_10%,#ffffff57,transparent_65%)] px-3 py-5 text-center text-[#344536]">
+            <div className={"flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_10%,#ffffff57,transparent_65%)] px-3 py-5 text-center text-[#344536] " + coverColors[index % coverColors.length]}>
               <span className="mb-4 h-0.5 w-7 bg-[#576e51a6]" />
               <span className="break-words font-serif text-xl font-semibold leading-tight">
                 {book.title}
@@ -63,18 +62,18 @@ export default function BookCard({ book, index = 0 }) {
           <SaveBookButton book={book} />
         </div>
       </div>
-      <div className="px-1 pt-3">
+      <div className="px-0.5 pt-3">
         <Link
-          className="block truncate font-serif text-sm font-semibold text-[#1b3023]"
+          className="block truncate font-display text-lg font-semibold leading-tight text-[#252925] transition hover:text-[#438d3c]"
           href={bookUrl}
         >
           {book.title}
         </Link>
-        <p className="my-1 mb-3 truncate text-xs text-[#777c73]">
-          {book.author}
+        <p className="my-1 mb-2 truncate text-[11px] text-[#777a73]">
+          By {book.author}
         </p>
         <div className="flex flex-wrap items-center justify-between gap-1">
-          <span className="inline-flex items-center gap-1 text-xs font-bold text-[#245d3d]">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#333a33]">
             <FiTag className="h-3.5 w-3.5" aria-hidden="true" />
             Rs. {Number(book.price).toLocaleString("en-PK")}
           </span>

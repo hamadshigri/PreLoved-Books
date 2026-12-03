@@ -1,6 +1,6 @@
 import BookCard from "@/components/book-card";
 
-export default function BookGrid({ books }) {
+export default function BookGrid({ books, columns = 6 }) {
   if (!books.length)
     return (
       <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-[#d9d9cc] bg-[#fffefa] px-6 py-12 text-center">
@@ -19,7 +19,13 @@ export default function BookGrid({ books }) {
       </div>
     );
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+    <div
+      className={
+        columns === 4
+          ? "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
+          : "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6"
+      }
+    >
       {books.map((book, index) => (
         <BookCard key={book._id} book={book} index={index} />
       ))}

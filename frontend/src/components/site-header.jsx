@@ -68,19 +68,19 @@ export default function SiteHeader() {
   }
 
   const navLink =
-    "text-xs font-semibold text-[#34463a] transition-colors hover:text-[#347c4e]";
+    "relative py-2 text-[13px] font-medium text-[#353a35] transition-colors hover:text-[#4e9e43]";
   const actionButton =
-    "inline-flex min-h-10 gap-2 items-center justify-center rounded-lg bg-[#245d3d] px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-[#163d29] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84a888]";
+    "inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-[#7ee36b] px-4 text-xs font-semibold text-[#173820] shadow-sm transition hover:bg-[#91ed80] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5cb84d]";
   return (
-    <header className="relative z-20 border-b border-[#eeebe3] bg-[#fffdf8]/95">
-      <div className="mx-auto flex h-[76px] w-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-8">
+    <header className="sticky top-0 z-50 border-b border-[#e8e8e2] bg-white shadow-[0_3px_12px_#18231908]">
+      <div className="mx-auto flex h-[70px] w-full max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-7">
         <Link
-          className="inline-flex shrink-0 items-center gap-2 text-[19px] font-bold tracking-[-.04em] text-[#1b3023]"
+          className="inline-flex shrink-0 items-center gap-2 text-[19px] font-bold tracking-[-.04em] text-[#262b27]"
           href="/"
           aria-label="Preloved Books home"
         >
           <span
-            className="grid h-[26px] w-[26px] place-items-center text-[#245d3d]"
+            className="grid h-[28px] w-[28px] place-items-center text-[#303a33]"
             aria-hidden="true"
           >
             <FiBookOpen className="h-6 w-6" />
@@ -88,7 +88,7 @@ export default function SiteHeader() {
           <span>Preloved Books</span>
         </Link>
         <nav
-          className="ml-2 hidden items-center gap-5 md:flex lg:gap-9"
+          className="ml-2 hidden items-center gap-5 lg:flex xl:gap-8"
           aria-label="Main navigation"
         >
           <Link className={navLink} href="/">
@@ -100,18 +100,46 @@ export default function SiteHeader() {
           <Link className={navLink} href="/#categories">
             Categories
           </Link>
+          <Link className={navLink} href="/#how-it-works">
+            How it works
+          </Link>
           <Link className={navLink} href="/#about">
-            About Us
+            Contact
           </Link>
         </nav>
-        <div className="flex items-center gap-2 sm:gap-4">
+        <form
+          action="/books"
+          role="search"
+          className="hidden h-10 w-[180px] items-center gap-2 rounded-full border border-[#e5e6e0] px-3 xl:flex"
+        >
+          <input
+            className="min-w-0 flex-1 bg-transparent text-xs text-[#353a35] outline-none placeholder:text-[#92978f]"
+            type="search"
+            name="search"
+            placeholder="Search books"
+            aria-label="Search books"
+          />
+          <button className="grid h-7 w-7 place-items-center text-[#717a71] hover:text-[#4e9e43]" type="submit" aria-label="Submit book search">
+            <FiSearch className="h-4 w-4" />
+          </button>
+        </form>
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <Link
-            className="hidden h-10 w-10 place-items-center text-[#1b3023] md:grid"
+            className="grid h-10 w-10 place-items-center rounded-full text-[#343a35] transition hover:bg-[#f3f5ef] hover:text-[#4e9e43] xl:hidden"
             href="/books"
             aria-label="Search books"
           >
-            <FiSearch className="h-5 w-5" />
+            <FiSearch className="h-[18px] w-[18px]" />
           </Link>
+          {token && (
+            <Link
+              className="hidden h-10 w-10 place-items-center rounded-full text-[#343a35] transition hover:bg-[#f3f5ef] hover:text-[#4e9e43] sm:grid"
+              href="/saved-books"
+              aria-label="Saved books"
+            >
+              <FiHeart className="h-[18px] w-[18px]" />
+            </Link>
+          )}
           {token ? (
             <div className="relative" ref={accountMenuRef}>
               <button
@@ -131,7 +159,7 @@ export default function SiteHeader() {
               </button>
               {accountMenuOpen && (
                 <div
-                  className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-48 overflow-hidden rounded-xl border border-[#e6e2d8] bg-[#fffdf8] p-1.5 shadow-[0_12px_30px_#1b302322]"
+                  className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-52 overflow-hidden rounded-lg border border-[#e4e5df] bg-white p-1.5 shadow-[0_12px_30px_#1b302322]"
                   id="account-menu"
                   role="menu"
                   aria-label="Account options"
@@ -192,7 +220,7 @@ export default function SiteHeader() {
         </div>
       </div>
       <nav
-        className="flex min-h-10 items-center justify-around border-t border-[#f0eee6] px-3 md:hidden"
+        className="flex min-h-10 items-center justify-around border-t border-[#f0f0ea] px-2 lg:hidden"
         aria-label="Mobile navigation"
       >
         <Link className="py-2 text-xs font-semibold text-[#435548]" href="/">
