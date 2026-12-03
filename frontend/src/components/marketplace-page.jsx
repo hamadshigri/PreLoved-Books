@@ -385,7 +385,7 @@ export default function MarketplacePage({
             </button>
           </fieldset>
           <button
-            className="mt-1 min-h-11 w-full rounded-lg bg-[#245d3d] text-sm font-semibold text-white transition hover:bg-[#163d29] disabled:opacity-60"
+            className="mt-1 min-h-11 w-full rounded-lg cursor-pointer bg-[#245d3d] text-sm font-semibold text-white transition hover:bg-[#163d29] disabled:opacity-60"
             type="button"
             onClick={() => loadBooks(filters)}
             disabled={loading}

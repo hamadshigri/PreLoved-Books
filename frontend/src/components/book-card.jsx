@@ -26,31 +26,39 @@ export default function BookCard({ book, index = 0 }) {
           aria-label={"View " + book.title}
         >
           <div
-            className={
-              "relative grid h-[clamp(190px,22vw,285px)] place-items-center overflow-hidden bg-white"
-            }
+            className="relative grid h-[clamp(190px,22vw,285px)] place-items-center overflow-hidden bg-white"
           >
-          {image ? (
-            <Image
-              className="h-full w-full object-contain p-5 sm:p-7"
-              src={image}
-              alt={"Cover of " + book.title}
-              width={300}
-              height={390}
-              unoptimized
-            />
-          ) : (
-            <div className={"flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_10%,#ffffff57,transparent_65%)] px-3 py-5 text-center text-[#344536] " + coverColors[index % coverColors.length]}>
-              <span className="mb-4 h-0.5 w-7 bg-[#576e51a6]" />
-              <span className="break-words font-serif text-xl font-semibold leading-tight">
-                {book.title}
-              </span>
-              <span className="mt-auto text-xs">{book.author}</span>
-              <span className="mt-4 text-[8px] tracking-[.18em]">
-                PRELOVED BOOKS EDITION
-              </span>
-            </div>
-          )}
+            {image ? (
+              <div className="flex h-full w-full items-center justify-center">
+                <Image
+                  className="block object-contain object-center"
+                  src={image}
+                  alt={"Cover of " + book.title}
+                  width={420}
+                  height={560}
+                  unoptimized
+                  style={{
+                    width: "auto",
+                    height: "auto",
+                    maxWidth: "78%",
+                    maxHeight: "84%",
+                    objectFit: "contain",
+                    objectPosition: "center",
+                  }}
+                />
+              </div>
+            ) : (
+              <div className={"flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_10%,#ffffff57,transparent_65%)] px-3 py-5 text-center text-[#344536] " + coverColors[index % coverColors.length]}>
+                <span className="mb-4 h-0.5 w-7 bg-[#576e51a6]" />
+                <span className="break-words font-serif text-xl font-semibold leading-tight">
+                  {book.title}
+                </span>
+                <span className="mt-auto text-xs">{book.author}</span>
+                <span className="mt-4 text-[8px] tracking-[.18em]">
+                  PRELOVED BOOKS EDITION
+                </span>
+              </div>
+            )}
             {book.status === "sold" && (
               <span className="absolute left-2 top-2 rounded-full bg-[#493a32]/90 px-2.5 py-1 text-[10px] font-bold text-white">
                 Sold
