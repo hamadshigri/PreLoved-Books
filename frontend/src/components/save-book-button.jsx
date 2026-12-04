@@ -34,7 +34,7 @@ export default function SaveBookButton({ book, showLabel = false }) {
     <span className="relative inline-flex">
       <button
         className={
-          "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#e7e1d8] bg-white text-[#493a32] shadow-sm transition hover:border-[#d97757] hover:text-[#b85235] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d97757] disabled:cursor-wait disabled:opacity-60 " +
+          "inline-flex min-h-10 items-center cursor-pointer justify-center gap-2 rounded-full border border-[#e7e1d8] bg-white text-[#493a32] shadow-sm transition hover:border-[#d97757] hover:text-[#b85235] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d97757] disabled:cursor-wait disabled:opacity-60 " +
           (showLabel ? "px-4 text-sm font-semibold" : "h-10 w-10")
         }
         type="button"

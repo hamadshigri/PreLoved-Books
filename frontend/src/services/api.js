@@ -76,6 +76,40 @@ export function setUserActiveStatus(token, userId, isActive) {
   });
 }
 
+export function submitBookReport(token, bookId, report) {
+  return request("/api/books/" + encodeURIComponent(bookId) + "/reports", {
+    method: "POST",
+    token,
+    body: report,
+  });
+}
+
+export function getAdminReports(token, { status = "", page = 1, limit = 10 } = {}) {
+  const params = new URLSearchParams({ status, page: String(page), limit: String(limit) });
+  return request("/api/admin/reports?" + params.toString(), { token });
+}
+
+export function setAdminReportStatus(token, reportId, status) {
+  return request("/api/admin/reports/" + encodeURIComponent(reportId) + "/status", {
+    method: "PATCH",
+    token,
+    body: { status },
+  });
+}
+
+export function getAdminListings(token, { status = "", search = "", page = 1, limit = 10 } = {}) {
+  const params = new URLSearchParams({ status, search, page: String(page), limit: String(limit) });
+  return request("/api/admin/listings?" + params.toString(), { token });
+}
+
+export function setAdminListingStatus(token, bookId, status) {
+  return request("/api/admin/listings/" + encodeURIComponent(bookId) + "/status", {
+    method: "PATCH",
+    token,
+    body: { status },
+  });
+}
+
 export function loginUser(credentials) {
   return request("/api/users/login", { method: "POST", body: credentials });
 }

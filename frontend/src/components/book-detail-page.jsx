@@ -8,6 +8,7 @@ import {
   getBookById,
   getBookSellerContact,
   getSessionTokenSnapshot,
+  submitBookReport,
   subscribeToSession,
 } from "@/services/api";
 import {
@@ -16,6 +17,7 @@ import {
   FiHome,
   FiLogIn,
   FiPhone,
+  FiFlag,
   FiSearch,
 } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
@@ -33,6 +35,12 @@ export default function BookDetailPage({ id }) {
   const [contactError, setContactError] = useState("");
   const [relatedBooks, setRelatedBooks] = useState([]);
   const [relatedBooksLoading, setRelatedBooksLoading] = useState(true);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("already-sold");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportError, setReportError] = useState("");
+  const [reportSuccess, setReportSuccess] = useState("");
 
   useEffect(() => {
     getBookById(id)
@@ -96,6 +104,21 @@ export default function BookDetailPage({ id }) {
       setContactError(err.message || "Could not load seller contact details.");
     } finally {
       setContactLoading(false);
+    }
+  }
+
+  async function submitReport(event) {
+    event.preventDefault();
+    setReportBusy(true);
+    setReportError("");
+    try {
+      const data = await submitBookReport(token, id, { reason: reportReason, details: reportDetails });
+      setReportSuccess(data.message || "Thank you. Your report has been sent for review.");
+      setReportOpen(false);
+    } catch (err) {
+      setReportError(err.message || "Could not submit this report.");
+    } finally {
+      setReportBusy(false);
     }
   }
 
@@ -347,6 +370,44 @@ export default function BookDetailPage({ id }) {
               )}
             </aside>
           )}
+          <div className="mb-6 max-w-[650px]">
+            {reportSuccess ? (
+              <p className="m-0 rounded-xl border border-[#dce5d7] bg-[#f2f6ee] p-3 text-sm text-[#245d3d]" role="status">{reportSuccess}</p>
+            ) : token ? (
+              <button type="button" onClick={() => { setReportOpen((open) => !open); setReportError(""); }} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#e2e0d7] bg-white px-3 text-sm font-semibold text-[#74554a] transition hover:border-[#d97757] hover:text-[#a64f35]">
+                <FiFlag className="h-4 w-4" aria-hidden="true" /> Report this listing
+              </button>
+            ) : (
+              <Link className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-[#e2e0d7] bg-white px-3 text-sm font-semibold text-[#74554a] transition hover:border-[#d97757] hover:text-[#a64f35]" href={"/login?returnTo=" + encodeURIComponent("/books/" + id)}>
+                <FiFlag className="h-4 w-4" aria-hidden="true" /> Log in to report this listing
+              </Link>
+            )}
+            {reportError && <p className="mb-0 mt-2 text-sm text-[#994239]" role="alert">{reportError}</p>}
+            {reportOpen && (
+              <form onSubmit={submitReport} className="mt-3 grid gap-3 rounded-xl border border-[#e6e2d8] bg-[#fffefa] p-4 sm:p-5">
+                <div>
+                  <h2 className="m-0 font-serif text-lg font-semibold text-[#1b3023]">Report this book</h2>
+                  <p className="mb-0 mt-1 text-xs leading-5 text-[#68766a]">Your report is private and will be reviewed by the marketplace admin.</p>
+                </div>
+                <label className="grid gap-1.5 text-xs font-semibold text-[#34463a]">Reason
+                  <select className="min-h-11 rounded-lg border border-[#e2e0d7] bg-white px-3 text-sm font-normal" value={reportReason} onChange={(event) => setReportReason(event.target.value)}>
+                    <option value="already-sold">The book appears to be already sold</option>
+                    <option value="suspected-scam">I suspect a scam or fraud</option>
+                    <option value="misleading-listing">The listing is misleading</option>
+                    <option value="other">Other concern</option>
+                  </select>
+                </label>
+                <label className="grid gap-1.5 text-xs font-semibold text-[#34463a]">Additional details (optional)
+                  <textarea className="min-h-24 resize-y rounded-lg border border-[#e2e0d7] bg-white p-3 text-sm font-normal" maxLength={1000} value={reportDetails} onChange={(event) => setReportDetails(event.target.value)} placeholder="Share what happened or why this listing concerns you." />
+                  <span className="text-right font-normal text-[#777c73]">{reportDetails.length}/1000</span>
+                </label>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <button className="min-h-10 rounded-lg border border-[#e2e0d7] px-4 text-sm font-semibold text-[#536258]" type="button" onClick={() => setReportOpen(false)}>Cancel</button>
+                  <button className="min-h-10 rounded-lg bg-[#d97757] px-4 text-sm font-semibold text-white disabled:opacity-60" type="submit" disabled={reportBusy}>{reportBusy ? "Sending..." : "Submit report"}</button>
+                </div>
+              </form>
+            )}
+          </div>
           <p className="max-w-[600px] text-sm leading-7 text-[#536057]">
             {book.description}
           </p>

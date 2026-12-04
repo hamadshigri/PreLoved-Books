@@ -12,12 +12,17 @@ import {
 import {
   FiChevronLeft,
   FiChevronRight,
+  FiBookOpen,
+  FiFlag,
   FiSearch,
   FiShield,
   FiUsers,
 } from "react-icons/fi";
+import AdminReportsPage from "@/components/admin-reports-page";
+import AdminListingsPage from "@/components/admin-listings-page";
 
 export default function AdminUsersPage() {
+  const [section, setSection] = useState("users");
   const [users, setUsers] = useState([]);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -61,6 +66,7 @@ export default function AdminUsersPage() {
       router.replace("/dashboard");
       return;
     }
+    if (section !== "users") return;
 
     let ignore = false;
     setLoading(true);
@@ -85,7 +91,7 @@ export default function AdminUsersPage() {
     return () => {
       ignore = true;
     };
-  }, [currentUser?.role, hydrated, page, router, search, token]);
+  }, [currentUser?.role, hydrated, page, router, search, section, token]);
 
   function submitSearch(event) {
     event.preventDefault();
@@ -132,19 +138,29 @@ export default function AdminUsersPage() {
             Marketplace administration
           </span>
           <h1 className="mb-2 mt-2 font-serif text-3xl font-semibold tracking-tight sm:text-[39px]">
-            User accounts
+            {section === "users" ? "User accounts" : section === "reports" ? "Listing reports" : "Book listings"}
           </h1>
           <p className="m-0 text-sm text-[#536258]">
-            Review member accounts and manage access to the marketplace.
+            {section === "users"
+              ? "Review member accounts and manage access to the marketplace."
+              : section === "reports"
+                ? "Review buyer reports privately and record the outcome."
+                : "Review every listing, inspect its reports, and decide whether it is available or sold."}
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 self-start rounded-xl border border-[#e6e2d8] bg-white px-4 py-3 text-sm font-semibold text-[#34463a] sm:self-auto">
+        {section === "users" && <div className="inline-flex items-center gap-2 self-start rounded-xl border border-[#e6e2d8] bg-white px-4 py-3 text-sm font-semibold text-[#34463a] sm:self-auto">
           <FiUsers className="h-4 w-4 text-[#245d3d]" aria-hidden="true" />
           {total} {total === 1 ? "account" : "accounts"}
-        </div>
+        </div>}
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-[#e6e2d8] bg-white shadow-[0_18px_45px_-38px_#183c2944]">
+      <div className="mb-4 flex gap-2" role="tablist" aria-label="Administration sections">
+        <button type="button" role="tab" aria-selected={section === "users"} onClick={() => setSection("users")} className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-4 text-sm cursor-pointer font-semibold ${section === "users" ? "bg-[#245d3d] text-white" : "border border-[#e2e0d7] bg-white text-[#34463a]"}`}><FiUsers aria-hidden="true" /> Users</button>
+        <button type="button" role="tab" aria-selected={section === "reports"} onClick={() => { setSection("reports"); setPage(1); }} className={`inline-flex min-h-10 items-center gap-2 cursor-pointer rounded-lg px-4 text-sm font-semibold ${section === "reports" ? "bg-[#245d3d] text-white" : "border border-[#e2e0d7] bg-white text-[#34463a]"}`}><FiFlag aria-hidden="true" /> Reports</button>
+        <button type="button" role="tab" aria-selected={section === "listings"} onClick={() => { setSection("listings"); setPage(1); }} className={`inline-flex min-h-10 items-center gap-2 cursor-pointer rounded-lg px-4 text-sm font-semibold ${section === "listings" ? "bg-[#245d3d] text-white" : "border border-[#e2e0d7] bg-white text-[#34463a]"}`}><FiBookOpen aria-hidden="true" /> Listings</button>
+      </div>
+
+      {section === "reports" ? <AdminReportsPage token={token} /> : section === "listings" ? <AdminListingsPage token={token} /> : <section className="overflow-hidden rounded-2xl border border-[#e6e2d8] bg-white shadow-[0_18px_45px_-38px_#183c2944]">
         <div className="border-b border-[#eeeae0] p-4 sm:p-5">
           <form
             className="flex flex-col gap-2 sm:flex-row"
@@ -161,7 +177,7 @@ export default function AdminUsersPage() {
               />
             </label>
             <button
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#245d3d] px-5 text-sm font-semibold text-white transition hover:bg-[#163d29]"
+              className="inline-flex min-h-11 items-center cursor-pointer justify-center gap-2 rounded-lg bg-[#245d3d] px-5 text-sm font-semibold text-white transition hover:bg-[#163d29]"
               type="submit"
             >
               <FiSearch className="h-4 w-4" aria-hidden="true" />
@@ -268,7 +284,7 @@ export default function AdminUsersPage() {
                       ) : (
                         <button
                           className={
-                            "min-h-9 rounded-lg border px-3 text-xs font-semibold transition disabled:cursor-wait disabled:opacity-60 " +
+                            "min-h-9 rounded-lg border px-3 cursor-pointer text-xs font-semibold transition disabled:cursor-wait disabled:opacity-60 " +
                             (user.isActive
                               ? "border-[#ebcac5] text-[#933c31] hover:bg-[#fff5f2]"
                               : "border-[#dce5d7] text-[#245d3d] hover:bg-[#eff3eb]")
@@ -298,7 +314,7 @@ export default function AdminUsersPage() {
           </p>
           <div className="flex gap-2">
             <button
-              className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#e2e0d7] px-3 text-xs font-semibold text-[#34463a] transition hover:bg-[#fffefa] disabled:opacity-40"
+              className="inline-flex min-h-9 items-center cursor-pointer gap-1 rounded-lg border border-[#e2e0d7] px-3 text-xs font-semibold text-[#34463a] transition hover:bg-[#fffefa] disabled:opacity-40"
               type="button"
               disabled={page <= 1 || loading}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
@@ -307,7 +323,7 @@ export default function AdminUsersPage() {
               Previous
             </button>
             <button
-              className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-[#e2e0d7] px-3 text-xs font-semibold text-[#34463a] transition hover:bg-[#fffefa] disabled:opacity-40"
+              className="inline-flex min-h-9 items-center gap-1 cursor-pointer rounded-lg border border-[#e2e0d7] px-3 text-xs font-semibold text-[#34463a] transition hover:bg-[#fffefa] disabled:opacity-40"
               type="button"
               disabled={page >= pages || loading}
               onClick={() => setPage((current) => Math.min(pages, current + 1))}
@@ -317,7 +333,7 @@ export default function AdminUsersPage() {
             </button>
           </div>
         </div>
-      </section>
+      </section>}
     </main>
   );
 }

@@ -16,6 +16,7 @@ import {
 } from "../controllers/book.controller.js";
 import uploadBookImagesMiddleware from "../middlewares/book-image-upload.middleware.js";
 import { uploadBookImages } from "../controllers/image.controller.js";
+import { createBookReport } from "../controllers/report.controller.js";
 
 const router = express.Router();
 
@@ -33,6 +34,7 @@ router.post(
   uploadBookImages,
 );
 router.get("/:id/contact", authMiddleware, getBookSellerContact);
+router.post("/:id/reports", authMiddleware, createBookReport);
 router.get("/:id", getBookById);
 router.patch("/:id", authMiddleware, updateBook);
 router.patch("/:id/sold", authMiddleware, markBookAsSold);
