@@ -5,17 +5,17 @@ export default function SiteFooter() {
   return (
     <footer className="relative overflow-hidden bg-[#071c19] text-[#f3f4ed]" id="about">
       <div className="pointer-events-none absolute inset-0 opacity-[.08]" aria-hidden="true" style={{ backgroundImage: "radial-gradient(circle at 1px 1px, #c6e0c4 1px, transparent 0)", backgroundSize: "20px 20px" }} />
-      <div className="relative mx-auto grid w-full max-w-[1320px] gap-10 px-5 py-14 sm:px-8 sm:py-16 md:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+      <div className="relative mx-auto grid w-full max-w-[1320px] gap-10 px-5 py-14 sm:px-8 sm:py-16 md:grid-cols-[1.5fr_1fr_1.2fr]">
         <div>
           <Link className="inline-flex items-center gap-2 text-xl font-bold tracking-tight" href="/">
-            <FiBookOpen className="h-6 w-6 text-[#83df6d]" aria-hidden="true" />
+            <FiBookOpen className="h-6 w-6 text-[#7EE36B]" aria-hidden="true" />
             <span>Preloved Books</span>
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-6 text-[#c1ccc5]">
             Good books deserve another reader. Browse, list, and connect with readers across Pakistan.
           </p>
           <a className="mt-4 inline-flex items-center gap-2 text-xs text-[#d4ddd6] transition hover:text-[#8be477]" href="mailto:hello@bookhaven.pk">
-            <FiMail aria-hidden="true" /> hello@bookhaven.pk <FiArrowUpRight aria-hidden="true" />
+            <FiMail aria-hidden="true" /> info@prelovedbooks.pk <FiArrowUpRight aria-hidden="true" />
           </a>
         </div>
         <nav className="grid content-start gap-3 text-sm" aria-label="Marketplace links">
@@ -24,13 +24,6 @@ export default function SiteFooter() {
           <Link className="text-[#c1ccc5] hover:text-[#8be477]" href="/dashboard/books/new">List a book</Link>
           <Link className="text-[#c1ccc5] hover:text-[#8be477]" href="/#categories">Categories</Link>
           <Link className="text-[#c1ccc5] hover:text-[#8be477]" href="/#how-it-works">How it works</Link>
-        </nav>
-        <nav className="grid content-start gap-3 text-sm" aria-label="Account links">
-          <h2 className="mb-1 font-display text-lg font-semibold uppercase tracking-wide">Your account</h2>
-          <Link className="text-[#c1ccc5] hover:text-[#8be477]" href="/profile">Profile</Link>
-          <Link className="text-[#c1ccc5] hover:text-[#8be477]" href="/dashboard">My listings</Link>
-          <Link className="text-[#c1ccc5] hover:text-[#8be477]" href="/saved-books">Saved books</Link>
-          <Link className="text-[#c1ccc5] hover:text-[#8be477]" href="/login">Log in</Link>
         </nav>
         <nav className="grid content-start gap-3 text-sm" aria-label="Legal links">
           <h2 className="mb-1 font-display text-lg font-semibold uppercase tracking-wide">Information</h2>

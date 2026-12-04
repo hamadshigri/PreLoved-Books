@@ -5,3 +5,113 @@
   --font-serif: var(--font-lora);
   --font-display: var(--font-oswald);
 }
+
+:root {
+  --market-accent: #7EE36B;
+}
+
+/* Keep legacy Tailwind color classes on one lime accent throughout the UI. */
+[class~="bg-[#245d3d]"],
+[class~="bg-[#5cb84d]"],
+[class~="bg-[#8be477]"],
+[class~="bg-[#83df6d]"],
+[class~="bg-[#7ae267]"],
+[class~="bg-[#69bb58]"],
+[class~="bg-[#79c66c]"],
+[class~="bg-[#438d3c]"],
+[class~="bg-[#5cbd55]"],
+[class~="bg-[#77946d]"],
+[class~="bg-[#8da58a]"],
+[class~="bg-[#3e7147]"] {
+  background-color: var(--market-accent) !important;
+}
+
+[class~="bg-[#245d3d]"][class~="text-white"],
+[class~="bg-[#5cb84d]"][class~="text-white"],
+[class~="bg-[#8be477]"][class~="text-white"],
+[class~="bg-[#83df6d]"][class~="text-white"],
+[class~="bg-[#7ae267]"][class~="text-white"],
+[class~="bg-[#69bb58]"][class~="text-white"],
+[class~="bg-[#79c66c]"][class~="text-white"],
+[class~="bg-[#438d3c]"][class~="text-white"],
+[class~="bg-[#5cbd55]"][class~="text-white"],
+[class~="bg-[#77946d]"][class~="text-white"],
+[class~="bg-[#8da58a]"][class~="text-white"],
+[class~="bg-[#3e7147]"][class~="text-white"] {
+  color: #173820 !important;
+}
+
+[class~="hover:bg-[#163d29]"]:hover,
+[class~="hover:bg-[#4da341]"]:hover,
+[class~="hover:bg-[#91ed80]"]:hover {
+  background-color: var(--market-accent) !important;
+  filter: brightness(0.94);
+}
+
+[class~="border-[#245d3d]"],
+[class~="border-[#79c66c]"] {
+  border-color: var(--market-accent) !important;
+}
+
+[class~="focus-visible:outline-[#84a888]"],
+[class~="focus-visible:outline-[#5cb84d]"] {
+  outline-color: var(--market-accent) !important;
+}
+
+/* Lime is the action accent; use ink for small text on light surfaces. */
+[class~="text-[#245d3d]"],
+[class~="text-[#4e7058]"],
+[class~="text-[#4e9e43]"],
+[class~="text-[#347c38]"],
+[class~="text-[#347c4e]"],
+[class~="text-[#5cb84d]"],
+[class~="text-[#589b4e]"],
+[class~="text-[#69bb58]"],
+[class~="text-[#3e7147]"],
+[class~="text-[#438d3c]"],
+[class~="text-[#576e51]"],
+[class~="text-[#526052]"],
+[class~="text-[#77946d]"],
+[class~="text-[#708073]"],
+[class~="text-[#718074]"],
+[class~="text-[#516654]"],
+[class~="text-[#42664b]"],
+[class~="text-[#617064]"],
+[class~="text-[#728071]"],
+[class~="text-[#2f6138]"] {
+  color: #202520 !important;
+}
+
+[class~="text-[#96e681]"],
+[class~="text-[#91e37e]"],
+[class~="text-[#92e17d]"],
+[class~="text-[#83df6d]"],
+[class~="text-[#7ae267]"],
+[class~="hover:text-[#245d3d]"]:hover,
+[class~="hover:text-[#4e7058]"]:hover,
+[class~="hover:text-[#4e9e43]"]:hover,
+[class~="hover:text-[#347c38]"]:hover,
+[class~="hover:text-[#347c4e]"]:hover,
+[class~="hover:text-[#589b4e]"]:hover,
+[class~="hover:text-[#69bb58]"]:hover,
+[class~="hover:text-[#3e7147]"]:hover,
+[class~="hover:text-[#438d3c]"]:hover,
+[class~="hover:text-[#8be477]"]:hover,
+[class~="hover:text-[#91ed80]"]:hover {
+  color: var(--market-accent) !important;
+}
+
+[class~="text-[#245d3d]"] svg,
+[class~="text-[#4e7058]"] svg,
+[class~="text-[#4e9e43]"] svg,
+[class~="text-[#347c38]"] svg,
+[class~="text-[#347c4e]"] svg,
+[class~="text-[#589b4e]"] svg,
+svg[class~="text-[#245d3d]"],
+svg[class~="text-[#4e7058]"],
+svg[class~="text-[#4e9e43]"],
+svg[class~="text-[#347c38]"],
+svg[class~="text-[#347c4e]"],
+svg[class~="text-[#589b4e]"] {
+  color: var(--market-accent) !important;
+}

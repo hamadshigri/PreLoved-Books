@@ -70,7 +70,7 @@ export default function SiteHeader() {
   const navLink =
     "relative py-2 text-[13px] font-medium text-[#353a35] transition-colors hover:text-[#4e9e43]";
   const actionButton =
-    "inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-[#7ee36b] px-4 text-xs font-semibold text-[#173820] shadow-sm transition hover:bg-[#91ed80] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5cb84d]";
+    "inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-[#7ee36b] px-4 text-xs font-semibold text-[#173820] shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5cb84d]";
   return (
     <header className="sticky top-0 z-50 border-b border-[#e8e8e2] bg-white shadow-[0_3px_12px_#18231908]">
       <div className="mx-auto flex h-[70px] w-full max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-7">
@@ -83,7 +83,7 @@ export default function SiteHeader() {
             className="grid h-[28px] w-[28px] place-items-center text-[#303a33]"
             aria-hidden="true"
           >
-            <FiBookOpen className="h-6 w-6" />
+            <FiBookOpen className="h-6 w-6 text-[#7EE36B]" />
           </span>
           <span>Preloved Books</span>
         </Link>
@@ -102,9 +102,6 @@ export default function SiteHeader() {
           </Link>
           <Link className={navLink} href="/#how-it-works">
             How it works
-          </Link>
-          <Link className={navLink} href="/#about">
-            Contact
           </Link>
         </nav>
         <form
