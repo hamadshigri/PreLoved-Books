@@ -10,6 +10,15 @@
   --market-accent: #7EE36B;
 }
 
+a,
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
 /* Keep legacy Tailwind color classes on one lime accent throughout the UI. */
 [class~="bg-[#245d3d]"],
 [class~="bg-[#5cb84d]"],

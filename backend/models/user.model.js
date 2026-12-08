@@ -10,7 +10,7 @@ const userSchema = new mongoose.Schema(
     email: {
       type: String,
       required: true,
-      Unique: true,
+      unique: true,
       lowercase: true,
       trim: true,
     },
@@ -19,6 +19,13 @@ const userSchema = new mongoose.Schema(
       required: true,
       select: false,
     },
+    emailVerified: { type: Boolean, default: false },
+    verificationCodeHash: { type: String, select: false },
+    verificationCodeExpiresAt: { type: Date, select: false },
+    verificationCodeAttempts: { type: Number, default: 0, select: false },
+    passwordResetCodeHash: { type: String, select: false },
+    passwordResetCodeExpiresAt: { type: Date, select: false },
+    passwordResetCodeAttempts: { type: Number, default: 0, select: false },
     phone: {
       type: String,
       trim: true,

@@ -7,6 +7,7 @@ import {
   getSessionTokenSnapshot,
   loginUser,
   registerUser,
+  verifyUserEmail,
   saveSession,
   subscribeToSession,
 } from "@/services/api";
@@ -35,6 +36,8 @@ export default function AuthForm({ mode, registered = false }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [verificationPending, setVerificationPending] = useState(false);
+  const [verificationCode, setVerificationCode] = useState("");
   const notice = registered
     ? "Your account is ready. Sign in to continue."
     : "";
@@ -71,8 +74,18 @@ export default function AuthForm({ mode, registered = false }) {
     setLoading(true);
     try {
       if (isRegister) {
-        await registerUser(form);
-        router.push("/login?registered=1");
+        if (!verificationPending) {
+          const cleanName = form.name.trim();
+          const cleanEmail = form.email.trim();
+          if (cleanName.length < 2 || cleanName.length > 80) throw new Error("Name must be between 2 and 80 characters.");
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) throw new Error("Enter a valid email address.");
+          if (form.password.trim().length < 8) throw new Error("Password must be at least 8 characters long.");
+          await registerUser({ ...form, name: cleanName, email: cleanEmail });
+          setVerificationPending(true);
+        } else {
+          await verifyUserEmail({ email: form.email.trim(), code: verificationCode.trim() });
+          router.push("/login?registered=1");
+        }
       } else {
         const data = await loginUser({
           email: form.email,
@@ -181,7 +194,7 @@ export default function AuthForm({ mode, registered = false }) {
           </p>
         )}
         <form className="grid gap-4" onSubmit={submit}>
-          {isRegister && (
+          {isRegister && !verificationPending && (
             <label className="grid gap-1.5 text-xs font-semibold text-[#3d4b40]">
               Full name
               <input
@@ -195,7 +208,7 @@ export default function AuthForm({ mode, registered = false }) {
               />
             </label>
           )}
-          <label className="grid gap-1.5 text-xs font-semibold text-[#3d4b40]">
+          {!verificationPending && <label className="grid gap-1.5 text-xs font-semibold text-[#3d4b40]">
             Email address
             <input
               className={inputClass}
@@ -207,8 +220,8 @@ export default function AuthForm({ mode, registered = false }) {
               placeholder="you@example.com"
               required
             />
-          </label>
-          {isRegister && (
+          </label>}
+          {isRegister && !verificationPending && (
             <label className="grid gap-1.5 text-xs font-semibold text-[#3d4b40]">
               Phone number{" "}
               <span className="float-right text-[10px] font-normal text-[#82877d]">
@@ -225,7 +238,7 @@ export default function AuthForm({ mode, registered = false }) {
               />
             </label>
           )}
-          <label className="grid gap-1.5 text-xs font-semibold text-[#3d4b40]">
+          {!verificationPending && <label className="grid gap-1.5 text-xs font-semibold text-[#3d4b40]">
             Password
             <span className="relative block">
               <input
@@ -255,11 +268,17 @@ export default function AuthForm({ mode, registered = false }) {
                 )}
               </button>
             </span>
-          </label>
+          </label>}
+          {verificationPending && <label className="grid gap-1.5 text-xs font-semibold text-[#3d4b40]">
+            Verification code
+            <input className={inputClass} name="verificationCode" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, ""))} placeholder="6-digit code" required />
+            <span className="font-normal text-[#777c73]">We sent a code to {form.email.trim()}.</span>
+          </label>}
           {!isRegister && (
-            <div className="-mt-2 flex justify-between text-[10px] text-[#879083]">
-              <span>Secure sign in</span>
-              <span>JWT protected</span>
+            <div className="-mt-2 flex justify-end">
+              <Link href="/forgot-password" className="text-xs font-semibold text-[#245d3d] underline underline-offset-2 hover:text-[#163d29]">
+                Forgot password?
+              </Link>
             </div>
           )}
           <button
@@ -268,7 +287,9 @@ export default function AuthForm({ mode, registered = false }) {
           >
             {loading
               ? "Please wait..."
-              : isRegister
+              : isRegister && verificationPending
+                ? "Verify email"
+                : isRegister
                 ? "Create account"
                 : "Log in"}
           </button>

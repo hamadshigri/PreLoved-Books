@@ -258,6 +258,7 @@ export const deleteBook = async (req, res) => {
         message: "Book not found.",
       });
     }
+    
     const book = await Book.findById(id);
 
     if (!book) {

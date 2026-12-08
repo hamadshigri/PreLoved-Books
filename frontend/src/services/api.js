@@ -116,6 +116,18 @@ export function loginUser(credentials) {
 export function registerUser(details) {
   return request("/api/users/register", { method: "POST", body: details });
 }
+export function verifyUserEmail(details) {
+  return request("/api/users/verify-email", { method: "POST", body: details });
+}
+export function requestPasswordReset(details) {
+  return request("/api/users/forgot-password", { method: "POST", body: details });
+}
+export function resetPassword(details) {
+  return request("/api/users/reset-password", { method: "POST", body: details });
+}
+export function verifyPasswordResetCode(details) {
+  return request("/api/users/verify-reset-code", { method: "POST", body: details });
+}
 export function getMyListings(token) {
   return request("/api/books/my-listings", { token });
 }
