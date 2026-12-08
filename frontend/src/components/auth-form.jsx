@@ -138,7 +138,7 @@ export default function AuthForm({ mode, registered = false }) {
               : "Pick up where you left off and find a new story to take home."}
           </p>
         </div>
-        <div className="absolute -bottom-1 right-[-28px] h-44 w-[340px] -rotate-6 md:bottom-24">
+        <div className="absolute -bottom-1 right-[-28px] hidden h-44 w-[340px] -rotate-6 md:bottom-24 md:block">
           <span className="absolute bottom-1 right-0 grid h-[52px] w-[285px] rotate-3 place-items-center rounded bg-[#986d4e] text-[11px] font-bold tracking-[.15em] text-[#f7f1e7] shadow-lg">
             A GOOD STORY
           </span>
